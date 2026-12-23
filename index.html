@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jack Stickers</title>
+  <meta name="description" content="Original stickers featuring Jake — coming soon to jackstickers.com." />
+  <meta property="og:title" content="Jack Stickers" />
+  <meta property="og:description" content="Original stickers featuring Jake — coming soon to jackstickers.com." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jackstickers.com/" />
+  <meta property="og:image" content="https://jackstickers.com/assets/jake-logo.png" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="card" aria-label="Jack Stickers landing">
+      <div class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>Coming Soon</span>
+      </div>
+
+      <button
+        type="button"
+        class="sticker-stage"
+        id="jake-sticker"
+        aria-label="Jake sticker logo — click for a fun message"
+      >
+        <span class="speech-bubble" id="speech-bubble" aria-live="polite">Hi, I'm Jake!</span>
+        <img
+          src="assets/jake-logo.png"
+          alt="Jake, the Jack Stickers mascot"
+          class="jake-logo"
+          width="240"
+          height="314"
+          decoding="async"
+        />
+      </button>
+
+      <h1 class="title">Jack Stickers</h1>
+      <p class="tagline">
+        Original stickers featuring Jake &mdash; freshly cut and sticking around soon.
+      </p>
+
+      <div class="domain-chip" aria-label="Website address">jackstickers.com</div>
+    </section>
+
+    <footer class="footer">
+      <p>&copy; <span id="year">2026</span> Jack Stickers</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      var sticker = document.getElementById("jake-sticker");
+      var bubble = document.getElementById("speech-bubble");
+      var lines = [
+        "Hi, I'm Jake!",
+        "Stick around!",
+        "Freshly peeled!",
+        "Coming soon!",
+        "100% sticker vibes"
+      ];
+      var index = 0;
+
+      if (sticker && bubble) {
+        sticker.addEventListener("click", function () {
+          index = (index + 1) % lines.length;
+          bubble.textContent = lines[index];
+          sticker.classList.remove("is-popped");
+          void sticker.offsetWidth;
+          sticker.classList.add("is-popped");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
