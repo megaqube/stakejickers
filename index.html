@@ -15,11 +15,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <main class="page">
     <section class="card" aria-label="Jake Stickers landing">
+      <aside class="click-counter" id="click-counter" aria-label="Click counter">
+        <span class="click-counter-label">Clicks</span>
+        <span class="click-counter-value" id="click-count" aria-live="polite">0</span>
+      </aside>
+
       <div class="badge">
         <span class="badge-dot" aria-hidden="true"></span>
         <span>Coming Soon</span>
@@ -78,6 +83,8 @@
       var bubble = document.getElementById("speech-bubble");
       var explosionLayer = document.getElementById("explosion-layer");
       var card = document.querySelector(".card");
+      var counterEl = document.getElementById("click-counter");
+      var countEl = document.getElementById("click-count");
       var lines = [
         "Hi, I'm Jake!",
         "Stick around!",
@@ -110,6 +117,7 @@
         "#ffffff"
       ];
       var index = 0;
+      var totalClicks = 0;
       var clickTimestamps = [];
       var decayTimer = null;
       var state = "idle"; // "idle" | "exploding" | "exploded"
@@ -135,7 +143,14 @@
       function calmDown() {
         sticker.classList.remove("is-warning", "is-shaking");
         sticker.style.setProperty("--charge", "0");
+        if (counterEl) counterEl.classList.remove("is-hot");
         bubble.textContent = lines[index];
+      }
+
+      function incrementCounter() {
+        totalClicks += 1;
+        if (countEl) countEl.textContent = String(totalClicks);
+        if (counterEl) triggerAnim(counterEl, "is-bumped");
       }
 
       function scheduleDecay() {
@@ -265,6 +280,7 @@
         sticker.classList.remove("is-popped", "is-shaking", "is-respawned", "is-warning");
         sticker.classList.add("is-exploded");
         sticker.style.setProperty("--charge", "0");
+        if (counterEl) counterEl.classList.add("is-hot");
         sticker.setAttribute("aria-label", "Jake exploded — click to re-stick");
         bubble.textContent = "BOOM!";
         triggerAnim(card, "is-boomed");
@@ -288,9 +304,13 @@
         if (explosionLayer) explosionLayer.innerHTML = "";
         sticker.classList.remove("is-exploded", "is-warning", "is-shaking", "is-popped");
         sticker.style.setProperty("--charge", "0");
+        if (counterEl) counterEl.classList.remove("is-hot");
         sticker.setAttribute("aria-label", "Jake sticker logo — click for a fun message");
         bubble.textContent = "Phew! Back again.";
         triggerAnim(sticker, "is-respawned");
+        schedule(function () {
+          sticker.classList.remove("is-respawned");
+        }, 520);
       }
 
       if (sticker && bubble) {
@@ -305,6 +325,7 @@
           pruneClicks(now);
           clickTimestamps.push(now);
           var clicks = clickTimestamps.length;
+          incrementCounter();
 
           if (clicks >= EXPLODE_AT) {
             explode();
@@ -313,12 +334,14 @@
 
           if (warningLines[clicks]) {
             bubble.textContent = warningLines[clicks];
-            sticker.classList.remove("is-popped");
+            sticker.classList.remove("is-popped", "is-respawned");
             sticker.classList.add("is-warning");
+            if (counterEl) counterEl.classList.add("is-hot");
             sticker.style.setProperty("--charge", String((clicks - 6) / 3));
             triggerAnim(sticker, "is-shaking");
           } else {
-            sticker.classList.remove("is-warning", "is-shaking");
+            sticker.classList.remove("is-warning", "is-shaking", "is-respawned");
+            if (counterEl) counterEl.classList.remove("is-hot");
             sticker.style.setProperty("--charge", "0");
             index = (index + 1) % lines.length;
             bubble.textContent = lines[index];
