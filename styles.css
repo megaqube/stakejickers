@@ -29,6 +29,7 @@ body {
   background-color: var(--bg);
   background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
   background-size: 24px 24px;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -101,6 +102,7 @@ body {
 
 .speech-bubble {
   position: relative;
+  z-index: 2;
   margin-bottom: 0.6rem;
   padding: 0.35rem 0.85rem;
   background: #eef5ff;
@@ -153,6 +155,183 @@ body {
 
 .sticker-stage.is-popped .jake-logo {
   animation: sticker-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.logo-wrap {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.sticker-stage.is-warning .speech-bubble {
+  background: #fff1ef;
+  border-color: var(--red);
+  color: #a61b0e;
+}
+
+.sticker-stage.is-warning .speech-bubble::after {
+  background: #fff1ef;
+  border-right-color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+.sticker-stage.is-warning .jake-logo {
+  transform: scale(calc(1 + var(--charge, 0) * 0.1));
+  filter:
+    drop-shadow(0 0 0 #ffffff)
+    drop-shadow(3px 0 0 #ffffff)
+    drop-shadow(-3px 0 0 #ffffff)
+    drop-shadow(0 3px 0 #ffffff)
+    drop-shadow(0 -3px 0 #ffffff)
+    drop-shadow(0 0 calc(var(--charge, 0) * 18px) rgba(239, 45, 26, 0.55))
+    drop-shadow(0 12px 14px rgba(23, 23, 23, 0.16));
+}
+
+.sticker-stage.is-shaking .jake-logo {
+  animation: sticker-shake 0.36s ease-in-out;
+}
+
+.sticker-stage.is-exploded .jake-logo {
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+  transition: opacity 0.08s ease, transform 0.08s ease;
+}
+
+.sticker-stage.is-exploded:hover .jake-logo {
+  transform: scale(0.8);
+}
+
+.sticker-stage.is-exploded .logo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 14px 10px;
+  border: 3px dashed #d6c8b4;
+  border-radius: 26px;
+  background: rgba(255, 251, 245, 0.65);
+  animation: ghost-in 0.35s ease 0.45s both;
+}
+
+.sticker-stage.is-respawned .jake-logo {
+  animation: sticker-respawn 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card.is-boomed {
+  animation: card-boom-shake 0.45s ease-out;
+}
+
+.explosion-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 10;
+}
+
+.boom-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 6px solid var(--red);
+  box-shadow: 0 0 0 4px #ffd23f;
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: boom-ring 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.boom-shard {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: center;
+  filter:
+    drop-shadow(2px 0 0 #ffffff)
+    drop-shadow(-2px 0 0 #ffffff)
+    drop-shadow(0 2px 0 #ffffff)
+    drop-shadow(0 -2px 0 #ffffff)
+    drop-shadow(0 6px 8px rgba(23, 23, 23, 0.18));
+  animation: boom-shard 0.95s cubic-bezier(0.2, 0.85, 0.35, 1) var(--delay, 0ms) forwards;
+}
+
+.boom-shard img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.boom-smoke {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sz, 48px);
+  height: var(--sz, 48px);
+  border-radius: 50%;
+  background: #fffdf9;
+  border: 2.5px solid var(--ink);
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  animation: boom-smoke 0.85s ease-out var(--delay, 0ms) forwards;
+}
+
+.boom-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  transform: translate(-50%, -50%) scale(0.3);
+  animation: boom-particle var(--dur, 800ms) cubic-bezier(0.18, 0.9, 0.32, 1) var(--delay, 0ms) forwards;
+}
+
+.boom-particle.is-square {
+  border-radius: 4px;
+}
+
+.boom-particle.is-star {
+  border-radius: 2px;
+  clip-path: polygon(50% 0%, 62% 35%, 98% 35%, 69% 57%, 79% 92%, 50% 70%, 21% 92%, 31% 57%, 2% 35%, 38% 35%);
+  border: 0;
+}
+
+.boom-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 185px;
+  height: 145px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(0.2) rotate(-10deg);
+  animation: boom-burst 0.95s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+.boom-star-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+
+.boom-label {
+  position: relative;
+  font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--red);
+  letter-spacing: 0.02em;
+  text-shadow:
+    -2px -2px 0 #ffffff,
+    2px -2px 0 #ffffff,
+    -2px 2px 0 #ffffff,
+    2px 2px 0 #ffffff,
+    0 3px 0 var(--ink);
+  transform: rotate(-4deg);
 }
 
 .title {
@@ -286,10 +465,159 @@ body {
   }
 }
 
+@keyframes sticker-shake {
+  0%, 100% {
+    transform: scale(calc(1 + var(--charge, 0) * 0.14)) rotate(0deg);
+  }
+  20% {
+    transform: scale(calc(1 + var(--charge, 0) * 0.14)) translate(-7px, 2px) rotate(-6deg);
+  }
+  40% {
+    transform: scale(calc(1 + var(--charge, 0) * 0.14)) translate(8px, -3px) rotate(6deg);
+  }
+  60% {
+    transform: scale(calc(1 + var(--charge, 0) * 0.14)) translate(-6px, -2px) rotate(-5deg);
+  }
+  80% {
+    transform: scale(calc(1 + var(--charge, 0) * 0.14)) translate(5px, 2px) rotate(4deg);
+  }
+}
+
+@keyframes sticker-respawn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-14deg) translateY(18px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg) translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes card-boom-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  12% { transform: translate(-10px, 6px) rotate(-1.2deg); }
+  26% { transform: translate(9px, -7px) rotate(1.1deg); }
+  40% { transform: translate(-7px, -4px) rotate(-0.8deg); }
+  56% { transform: translate(6px, 4px) rotate(0.6deg); }
+  74% { transform: translate(-3px, 2px) rotate(-0.3deg); }
+}
+
+@keyframes boom-ring {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.2);
+    border-width: 10px;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(13);
+    border-width: 2px;
+  }
+}
+
+@keyframes boom-shard {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(calc(var(--tx) * 0.45), calc(var(--ty) * 0.45)) rotate(calc(var(--rot) * 0.4)) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), calc(var(--ty) + 110px)) rotate(var(--rot)) scale(0.55);
+  }
+}
+
+@keyframes boom-smoke {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25);
+  }
+  22% {
+    opacity: 0.95;
+    transform: translate(calc(-50% + var(--tx) * 0.45), calc(-50% + var(--ty) * 0.45)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty) - 24px)) scale(1.45);
+  }
+}
+
+@keyframes boom-particle {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx) * 0.45), calc(-50% + var(--ty) * 0.45)) scale(1.15) rotate(calc(var(--rot) * 0.35));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty) + 125px)) scale(0.35) rotate(var(--rot));
+  }
+}
+
+@keyframes boom-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(-18deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18) rotate(3deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25) rotate(4deg);
+  }
+}
+
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .badge-dot,
-  .sticker-stage.is-popped .jake-logo {
+  .sticker-stage.is-popped .jake-logo,
+  .sticker-stage.is-shaking .jake-logo,
+  .sticker-stage.is-respawned .jake-logo,
+  .card.is-boomed,
+  .boom-ring,
+  .boom-shard,
+  .boom-smoke,
+  .boom-particle,
+  .sticker-stage.is-exploded .logo-wrap::after {
     animation: none;
+  }
+  .boom-ring,
+  .boom-shard,
+  .boom-smoke,
+  .boom-particle {
+    display: none;
+  }
+  .boom-burst {
+    animation: none;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-2deg);
   }
   .jake-logo,
   .speech-bubble {

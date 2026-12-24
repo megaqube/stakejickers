@@ -32,14 +32,17 @@
         aria-label="Jake sticker logo — click for a fun message"
       >
         <span class="speech-bubble" id="speech-bubble" aria-live="polite">Hi, I'm Jake!</span>
-        <img
-          src="assets/jake-logo.png"
-          alt="Jake, the Jake Stickers mascot"
-          class="jake-logo"
-          width="240"
-          height="314"
-          decoding="async"
-        />
+        <span class="logo-wrap" id="logo-wrap">
+          <img
+            src="assets/jake-logo.png"
+            alt="Jake, the Jake Stickers mascot"
+            class="jake-logo"
+            width="240"
+            height="314"
+            decoding="async"
+          />
+          <span class="explosion-layer" id="explosion-layer" aria-hidden="true"></span>
+        </span>
       </button>
 
       <h1 class="title">Jake Stickers</h1>
@@ -73,6 +76,8 @@
 
       var sticker = document.getElementById("jake-sticker");
       var bubble = document.getElementById("speech-bubble");
+      var explosionLayer = document.getElementById("explosion-layer");
+      var card = document.querySelector(".card");
       var lines = [
         "Hi, I'm Jake!",
         "Stick around!",
@@ -80,15 +85,247 @@
         "Coming soon!",
         "100% sticker vibes"
       ];
+      var warningLines = {
+        7: "Whoa... easy!",
+        8: "I'm wobbling!",
+        9: "Stop! One more..."
+      };
+      var EXPLODE_AT = 10;
+      var EXPLODE_WINDOW_MS = 2000;
+      var SHARD_PATHS = [
+        { clip: "polygon(0% 0%, 54% 0%, 48% 36%, 0% 34%)", x: -135, y: -155, r: -48 },
+        { clip: "polygon(54% 0%, 100% 0%, 100% 38%, 48% 36%)", x: 145, y: -145, r: 52 },
+        { clip: "polygon(0% 34%, 48% 36%, 52% 68%, 0% 66%)", x: -175, y: -20, r: -75 },
+        { clip: "polygon(48% 36%, 100% 38%, 100% 64%, 52% 68%)", x: 175, y: -15, r: 68 },
+        { clip: "polygon(0% 66%, 52% 68%, 48% 100%, 0% 100%)", x: -120, y: 120, r: -58 },
+        { clip: "polygon(52% 68%, 100% 64%, 100% 100%, 48% 100%)", x: 125, y: 115, r: 62 }
+      ];
+      var PARTICLE_COLORS = [
+        "#ef2d1a",
+        "#1668e8",
+        "#8c6743",
+        "#fde4be",
+        "#ffd23f",
+        "#ff7a1a",
+        "#ffffff"
+      ];
       var index = 0;
+      var clickTimestamps = [];
+      var decayTimer = null;
+      var state = "idle"; // "idle" | "exploding" | "exploded"
+      var cleanupTimers = [];
+
+      function getNow() {
+        return typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+      }
+
+      function clearDecayTimer() {
+        if (decayTimer !== null) {
+          clearTimeout(decayTimer);
+          decayTimer = null;
+        }
+      }
+
+      function pruneClicks(now) {
+        clickTimestamps = clickTimestamps.filter(function (t) {
+          return now - t <= EXPLODE_WINDOW_MS;
+        });
+      }
+
+      function calmDown() {
+        sticker.classList.remove("is-warning", "is-shaking");
+        sticker.style.setProperty("--charge", "0");
+        bubble.textContent = lines[index];
+      }
+
+      function scheduleDecay() {
+        clearDecayTimer();
+        if (state !== "idle" || !clickTimestamps.length) return;
+        var wait = Math.max(0, EXPLODE_WINDOW_MS - (getNow() - clickTimestamps[0]) + 15);
+        decayTimer = setTimeout(function () {
+          decayTimer = null;
+          if (state !== "idle") return;
+          pruneClicks(getNow());
+          var count = clickTimestamps.length;
+          if (count < 7) {
+            if (sticker.classList.contains("is-warning")) {
+              calmDown();
+            }
+          } else {
+            bubble.textContent = warningLines[count];
+            sticker.style.setProperty("--charge", String((count - 6) / 3));
+          }
+          if (clickTimestamps.length) {
+            scheduleDecay();
+          }
+        }, wait);
+      }
+
+      function clearTimers() {
+        clearDecayTimer();
+        while (cleanupTimers.length) {
+          clearTimeout(cleanupTimers.pop());
+        }
+      }
+
+      function schedule(fn, delay) {
+        var id = setTimeout(fn, delay);
+        cleanupTimers.push(id);
+        return id;
+      }
+
+      function triggerAnim(el, className) {
+        if (!el) return;
+        el.classList.remove(className);
+        void el.offsetWidth;
+        el.classList.add(className);
+      }
+
+      function spawnExplosion() {
+        if (!explosionLayer) return;
+        explosionLayer.innerHTML = "";
+
+        var frag = document.createDocumentFragment();
+
+        // Shockwave ring
+        var ring = document.createElement("span");
+        ring.className = "boom-ring";
+        frag.appendChild(ring);
+
+        // Cartoon smoke puffs
+        for (var s = 0; s < 8; s++) {
+          var puff = document.createElement("span");
+          var sAngle = (Math.PI * 2 * s) / 8 + (Math.random() - 0.5) * 0.35;
+          var sDist = 48 + Math.random() * 68;
+          puff.className = "boom-smoke";
+          puff.style.setProperty("--tx", Math.round(Math.cos(sAngle) * sDist) + "px");
+          puff.style.setProperty("--ty", Math.round(Math.sin(sAngle) * sDist - 12) + "px");
+          puff.style.setProperty("--sz", Math.round(38 + Math.random() * 30) + "px");
+          puff.style.setProperty("--delay", Math.round(Math.random() * 90) + "ms");
+          frag.appendChild(puff);
+        }
+
+        // Sliced sticker shards
+        SHARD_PATHS.forEach(function (spec, i) {
+          var shard = document.createElement("span");
+          shard.className = "boom-shard";
+          shard.style.clipPath = spec.clip;
+          shard.style.webkitClipPath = spec.clip;
+          var jitterX = (Math.random() - 0.5) * 36;
+          var jitterY = (Math.random() - 0.5) * 30;
+          shard.style.setProperty("--tx", Math.round(spec.x + jitterX) + "px");
+          shard.style.setProperty("--ty", Math.round(spec.y + jitterY) + "px");
+          shard.style.setProperty("--rot", spec.r + Math.round((Math.random() - 0.5) * 30) + "deg");
+          shard.style.setProperty("--delay", (i * 12) + "ms");
+
+          var shardImg = document.createElement("img");
+          shardImg.src = "assets/jake-logo.png";
+          shardImg.alt = "";
+          shardImg.draggable = false;
+          shard.appendChild(shardImg);
+          frag.appendChild(shard);
+        });
+
+        // Colorful confetti & spark particles
+        for (var p = 0; p < 30; p++) {
+          var dot = document.createElement("span");
+          var angle = (Math.PI * 2 * p) / 30 + (Math.random() - 0.5) * 0.25;
+          var dist = 95 + Math.random() * 145;
+          var size = 8 + Math.random() * 12;
+          dot.className = "boom-particle" + (p % 3 === 0 ? " is-square" : p % 5 === 0 ? " is-star" : "");
+          dot.style.background = PARTICLE_COLORS[p % PARTICLE_COLORS.length];
+          dot.style.width = Math.round(size) + "px";
+          dot.style.height = Math.round(size) + "px";
+          dot.style.setProperty("--tx", Math.round(Math.cos(angle) * dist) + "px");
+          dot.style.setProperty("--ty", Math.round(Math.sin(angle) * dist) + "px");
+          dot.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 720) + "deg");
+          dot.style.setProperty("--dur", Math.round(680 + Math.random() * 420) + "ms");
+          dot.style.setProperty("--delay", Math.round(Math.random() * 55) + "ms");
+          frag.appendChild(dot);
+        }
+
+        // Comic starburst badge
+        var burst = document.createElement("span");
+        burst.className = "boom-burst";
+        burst.innerHTML =
+          '<svg viewBox="0 0 180 140" class="boom-star-svg" aria-hidden="true">' +
+            '<polygon points="90,4 108,36 146,18 134,54 176,56 142,80 166,114 126,104 124,136 90,112 58,136 54,104 16,114 38,80 4,56 46,54 34,18 72,36" ' +
+              'fill="#ffd23f" stroke="#171717" stroke-width="5" stroke-linejoin="round" />' +
+          '</svg>' +
+          '<span class="boom-label">BOOM!</span>';
+        frag.appendChild(burst);
+
+        explosionLayer.appendChild(frag);
+      }
+
+      function explode() {
+        clearTimers();
+        clickTimestamps = [];
+        state = "exploding";
+        sticker.classList.remove("is-popped", "is-shaking", "is-respawned", "is-warning");
+        sticker.classList.add("is-exploded");
+        sticker.style.setProperty("--charge", "0");
+        sticker.setAttribute("aria-label", "Jake exploded — click to re-stick");
+        bubble.textContent = "BOOM!";
+        triggerAnim(card, "is-boomed");
+        spawnExplosion();
+
+        schedule(function () {
+          state = "exploded";
+          bubble.textContent = "Click to re-stick!";
+        }, 780);
+
+        schedule(function () {
+          if (explosionLayer) explosionLayer.innerHTML = "";
+        }, 1450);
+      }
+
+      function respawn() {
+        clearTimers();
+        state = "idle";
+        clickTimestamps = [];
+        index = 0;
+        if (explosionLayer) explosionLayer.innerHTML = "";
+        sticker.classList.remove("is-exploded", "is-warning", "is-shaking", "is-popped");
+        sticker.style.setProperty("--charge", "0");
+        sticker.setAttribute("aria-label", "Jake sticker logo — click for a fun message");
+        bubble.textContent = "Phew! Back again.";
+        triggerAnim(sticker, "is-respawned");
+      }
 
       if (sticker && bubble) {
         sticker.addEventListener("click", function () {
-          index = (index + 1) % lines.length;
-          bubble.textContent = lines[index];
-          sticker.classList.remove("is-popped");
-          void sticker.offsetWidth;
-          sticker.classList.add("is-popped");
+          if (state === "exploding") return;
+          if (state === "exploded") {
+            respawn();
+            return;
+          }
+
+          var now = getNow();
+          pruneClicks(now);
+          clickTimestamps.push(now);
+          var clicks = clickTimestamps.length;
+
+          if (clicks >= EXPLODE_AT) {
+            explode();
+            return;
+          }
+
+          if (warningLines[clicks]) {
+            bubble.textContent = warningLines[clicks];
+            sticker.classList.remove("is-popped");
+            sticker.classList.add("is-warning");
+            sticker.style.setProperty("--charge", String((clicks - 6) / 3));
+            triggerAnim(sticker, "is-shaking");
+          } else {
+            sticker.classList.remove("is-warning", "is-shaking");
+            sticker.style.setProperty("--charge", "0");
+            index = (index + 1) % lines.length;
+            bubble.textContent = lines[index];
+            triggerAnim(sticker, "is-popped");
+          }
+
+          scheduleDecay();
         });
       }
     })();
