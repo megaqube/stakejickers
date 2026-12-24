@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <main class="page">
@@ -24,6 +24,17 @@
         <span class="click-counter-label">Clicks</span>
         <span class="click-counter-value" id="click-count" aria-live="polite">0</span>
       </aside>
+
+      <img
+        src="assets/hamster.png"
+        alt="Festive hamster sticker unlocked at 100 clicks"
+        class="hamster-buddy"
+        id="hamster-buddy"
+        width="676"
+        height="795"
+        decoding="async"
+        hidden
+      />
 
       <div class="badge">
         <span class="badge-dot" aria-hidden="true"></span>
@@ -85,6 +96,7 @@
       var card = document.querySelector(".card");
       var counterEl = document.getElementById("click-counter");
       var countEl = document.getElementById("click-count");
+      var hamsterEl = document.getElementById("hamster-buddy");
       var lines = [
         "Hi, I'm Jake!",
         "Stick around!",
@@ -99,6 +111,7 @@
       };
       var EXPLODE_AT = 10;
       var EXPLODE_WINDOW_MS = 1000;
+      var HAMSTER_AT = 100;
       var SHARD_PATHS = [
         { clip: "polygon(0% 0%, 54% 0%, 48% 36%, 0% 34%)", x: -135, y: -155, r: -48 },
         { clip: "polygon(54% 0%, 100% 0%, 100% 38%, 48% 36%)", x: 145, y: -145, r: 52 },
@@ -118,6 +131,7 @@
       ];
       var index = 0;
       var totalClicks = 0;
+      var hamsterShown = false;
       var clickTimestamps = [];
       var decayTimer = null;
       var state = "idle"; // "idle" | "exploding" | "exploded"
@@ -151,6 +165,13 @@
         totalClicks += 1;
         if (countEl) countEl.textContent = String(totalClicks);
         if (counterEl) triggerAnim(counterEl, "is-bumped");
+        if (!hamsterShown && totalClicks >= HAMSTER_AT) {
+          hamsterShown = true;
+          if (hamsterEl) {
+            hamsterEl.hidden = false;
+            triggerAnim(hamsterEl, "is-revealed");
+          }
+        }
       }
 
       function scheduleDecay() {

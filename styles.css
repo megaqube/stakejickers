@@ -107,6 +107,37 @@ body {
   animation: counter-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.hamster-buddy {
+  position: absolute;
+  top: 78px;
+  left: calc(100% + 16px);
+  width: clamp(96px, 15.5vw, 150px);
+  height: auto;
+  display: block;
+  user-select: none;
+  pointer-events: auto;
+  filter:
+    drop-shadow(0 0 0 #ffffff)
+    drop-shadow(3px 0 0 #ffffff)
+    drop-shadow(-3px 0 0 #ffffff)
+    drop-shadow(0 3px 0 #ffffff)
+    drop-shadow(0 -3px 0 #ffffff)
+    drop-shadow(0 10px 12px rgba(23, 23, 23, 0.16));
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hamster-buddy[hidden] {
+  display: none;
+}
+
+.hamster-buddy:hover {
+  transform: translateY(-4px) rotate(3deg) scale(1.04);
+}
+
+.hamster-buddy.is-revealed {
+  animation: hamster-pop-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -648,6 +679,21 @@ body {
   }
 }
 
+@keyframes hamster-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) rotate(-14deg) translateY(18px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg) translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+  }
+}
+
 @keyframes ghost-in {
   from {
     opacity: 0;
@@ -662,6 +708,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .badge-dot,
   .click-counter.is-bumped,
+  .hamster-buddy.is-revealed,
   .sticker-stage.is-popped .jake-logo,
   .sticker-stage.is-shaking .jake-logo,
   .sticker-stage.is-respawned .jake-logo,
@@ -707,6 +754,12 @@ body {
   }
   .click-counter-value {
     font-size: 1.15rem;
+  }
+  .hamster-buddy {
+    top: -68px;
+    right: 102px;
+    left: auto;
+    width: 68px;
   }
 }
 
