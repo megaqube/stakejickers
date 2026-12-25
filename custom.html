@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Stickers · Jake Stickers</title>
+  <meta name="description" content="Upload your own sticker design, choose your custom size and quantity, and send your request to Jake Stickers." />
+  <meta property="og:title" content="Custom Stickers · Jake Stickers" />
+  <meta property="og:description" content="Upload your own sticker design, choose your custom size and quantity, and send your request to Jake Stickers." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jakestickers.com/custom.html" />
+  <meta property="og:image" content="https://jakestickers.com/assets/jake-logo.png" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=12" />
+</head>
+<body>
+  <main class="page page-catalog">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="nav-brand" href="./">
+        <img src="assets/favicon.png" alt="" width="28" height="28" />
+        <span>Jake Stickers</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="./">Home</a>
+        <a class="nav-link" href="catalog.html">New Releases</a>
+        <a class="nav-link is-active" href="custom.html" aria-current="page">Custom Stickers</a>
+      </div>
+    </nav>
+
+    <header class="catalog-hero">
+      <div class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>Custom Studio</span>
+      </div>
+      <h1 class="title">Custom Stickers</h1>
+      <p class="tagline catalog-tagline">
+        Upload your own artwork, resize it to the exact dimensions you want, enter your quantity, and send us your request.
+      </p>
+    </header>
+
+    <section class="custom-layout" aria-label="Custom sticker builder">
+      <!-- Live Scale Preview -->
+      <div class="custom-panel custom-preview-panel">
+        <div class="custom-panel-head">
+          <h2 class="custom-panel-title">Live Preview</h2>
+          <span class="size-badge" id="preview-size-badge" aria-live="polite">2.0&Prime; &times; 2.0&Prime;</span>
+        </div>
+
+        <div
+          class="preview-stage"
+          id="drop-zone"
+          tabindex="0"
+          role="button"
+          aria-label="Upload sticker design — click or drag and drop an image"
+        >
+          <input
+            type="file"
+            id="design-input"
+            class="sr-only"
+            accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+          />
+
+          <div class="upload-empty" id="upload-empty">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </span>
+            <p class="upload-title">Drop your design here</p>
+            <p class="upload-hint">or click to browse (PNG, JPG, WebP, GIF, SVG)</p>
+          </div>
+
+          <div class="preview-sticker-wrap" id="preview-sticker-wrap" hidden>
+            <img
+              id="preview-image"
+              class="preview-sticker-img"
+              alt="Uploaded custom sticker preview"
+            />
+          </div>
+
+          <span class="scale-note" aria-hidden="true">Scale preview (mat represents 8&Prime; &times; 8&Prime;)</span>
+        </div>
+
+        <p class="upload-error" id="upload-error" role="alert" hidden></p>
+
+        <div class="preview-footer">
+          <p class="file-meta" id="file-meta">No file uploaded yet &mdash; preview stays private in your browser.</p>
+          <div class="preview-actions" id="preview-actions" hidden>
+            <button type="button" class="mini-btn" id="replace-btn">Replace</button>
+            <button type="button" class="mini-btn is-danger" id="remove-btn">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls & Summary -->
+      <div class="custom-panel custom-controls-panel">
+        <div class="control-group">
+          <h2 class="control-label">1. Sticker Size (inches)</h2>
+          <div class="preset-row" role="group" aria-label="Preset sticker sizes">
+            <button type="button" class="preset-pill" data-size="1">1&Prime;</button>
+            <button type="button" class="preset-pill is-active" data-size="2">2&Prime;</button>
+            <button type="button" class="preset-pill" data-size="3">3&Prime;</button>
+            <button type="button" class="preset-pill" data-size="4">4&Prime;</button>
+            <button type="button" class="preset-pill" data-size="5">5&Prime;</button>
+            <button type="button" class="preset-pill" data-size="6">6&Prime;</button>
+          </div>
+
+          <div class="size-slider-wrap">
+            <div class="size-slider-head">
+              <label for="size-slider">Scale slider</label>
+              <span id="slider-readout">2.0&Prime;</span>
+            </div>
+            <input
+              type="range"
+              id="size-slider"
+              class="size-slider"
+              min="1"
+              max="8"
+              step="0.1"
+              value="2"
+            />
+          </div>
+
+          <div class="dim-grid">
+            <label class="dim-field">
+              <span>Width (in)</span>
+              <input type="number" id="width-input" min="0.5" max="12" step="0.1" value="2.0" inputmode="decimal" />
+            </label>
+            <label class="dim-field">
+              <span>Height (in)</span>
+              <input type="number" id="height-input" min="0.5" max="12" step="0.1" value="2.0" inputmode="decimal" />
+            </label>
+          </div>
+
+          <label class="lock-toggle">
+            <input type="checkbox" id="lock-aspect" checked />
+            <span>Lock aspect ratio</span>
+          </label>
+        </div>
+
+        <div class="control-group">
+          <h2 class="control-label">2. Quantity</h2>
+          <div class="preset-row" role="group" aria-label="Preset sticker quantities">
+            <button type="button" class="preset-pill qty-pill" data-qty="10">10</button>
+            <button type="button" class="preset-pill qty-pill is-active" data-qty="25">25</button>
+            <button type="button" class="preset-pill qty-pill" data-qty="50">50</button>
+            <button type="button" class="preset-pill qty-pill" data-qty="100">100</button>
+            <button type="button" class="preset-pill qty-pill" data-qty="250">250</button>
+          </div>
+
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn" id="qty-minus" aria-label="Decrease quantity">&minus;</button>
+            <input
+              type="number"
+              id="qty-input"
+              class="qty-input"
+              min="1"
+              max="10000"
+              step="1"
+              value="25"
+              inputmode="numeric"
+              aria-label="Sticker quantity"
+            />
+            <button type="button" class="qty-btn" id="qty-plus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+
+        <div class="order-summary" aria-label="Order summary">
+          <div class="summary-row">
+            <span>Design</span>
+            <strong id="summary-file">Not uploaded yet</strong>
+          </div>
+          <div class="summary-row">
+            <span>Size</span>
+            <strong id="summary-size">2.0&Prime; &times; 2.0&Prime;</strong>
+          </div>
+          <div class="summary-row">
+            <span>Size multiplier</span>
+            <strong id="summary-multiplier">1.00&times;</strong>
+          </div>
+          <div class="summary-row">
+            <span>Quantity</span>
+            <strong id="summary-qty">25 stickers</strong>
+          </div>
+          <div class="summary-row">
+            <span>Price each</span>
+            <strong id="summary-unit">$0.50</strong>
+          </div>
+          <div class="summary-row is-total">
+            <span>Estimated Total</span>
+            <strong id="summary-total">$12.50</strong>
+          </div>
+        </div>
+
+        <div class="custom-cta-actions">
+          <a class="contact-link custom-submit-btn" id="request-link" href="mailto:sales@jakestickers.com">
+            <svg class="contact-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            <span>Request This Order</span>
+          </a>
+          <button type="button" class="secondary-link copy-btn" id="copy-btn">Copy Details</button>
+        </div>
+
+        <p class="custom-note">
+          Clicking <strong>Request This Order</strong> opens your email app with these details pre-filled &mdash; just remember to attach your image file before sending!
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>&copy; <span id="year">2026</span> Jake Stickers &middot; jakestickers.com</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      var dropZone = document.getElementById("drop-zone");
+      var designInput = document.getElementById("design-input");
+      var uploadEmpty = document.getElementById("upload-empty");
+      var previewWrap = document.getElementById("preview-sticker-wrap");
+      var previewImg = document.getElementById("preview-image");
+      var previewActions = document.getElementById("preview-actions");
+      var replaceBtn = document.getElementById("replace-btn");
+      var removeBtn = document.getElementById("remove-btn");
+      var uploadError = document.getElementById("upload-error");
+      var fileMeta = document.getElementById("file-meta");
+      var sizeBadge = document.getElementById("preview-size-badge");
+
+      var sizePills = document.querySelectorAll(".preset-pill[data-size]");
+      var sizeSlider = document.getElementById("size-slider");
+      var sliderReadout = document.getElementById("slider-readout");
+      var widthInput = document.getElementById("width-input");
+      var heightInput = document.getElementById("height-input");
+      var lockAspect = document.getElementById("lock-aspect");
+
+      var qtyPills = document.querySelectorAll(".qty-pill[data-qty]");
+      var qtyMinus = document.getElementById("qty-minus");
+      var qtyPlus = document.getElementById("qty-plus");
+      var qtyInput = document.getElementById("qty-input");
+
+      var summaryFile = document.getElementById("summary-file");
+      var summarySize = document.getElementById("summary-size");
+      var summaryMultiplier = document.getElementById("summary-multiplier");
+      var summaryQty = document.getElementById("summary-qty");
+      var summaryUnit = document.getElementById("summary-unit");
+      var summaryTotal = document.getElementById("summary-total");
+      var requestLink = document.getElementById("request-link");
+      var copyBtn = document.getElementById("copy-btn");
+
+      var MAT_INCHES = 8;
+      var MIN_DIM = 0.5;
+      var MAX_DIM = 12;
+      var MIN_QTY = 1;
+      var MAX_QTY = 10000;
+      var BASE_SIZE_IN = 2;
+      var BASE_UNIT_PRICE = 0.5;
+
+      var objectUrl = null;
+      var aspect = 1; // width / height
+      var currentFileName = "";
+      var widthIn = 2.0;
+      var heightIn = 2.0;
+      var quantity = 25;
+
+      function getPricing() {
+        var longest = Math.max(widthIn, heightIn);
+        var multiplier = longest / BASE_SIZE_IN;
+        var unitPrice = Math.round(BASE_UNIT_PRICE * multiplier * 100) / 100;
+        var total = Math.round(unitPrice * quantity * 100) / 100;
+        return {
+          longest: longest,
+          multiplier: multiplier,
+          unitPrice: unitPrice,
+          total: total
+        };
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function fmt(n) {
+        return (Math.round(n * 10) / 10).toFixed(1);
+      }
+
+      function fmtMoney(n) {
+        return "$" + n.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function showError(msg) {
+        if (!uploadError) return;
+        uploadError.textContent = msg;
+        uploadError.hidden = !msg;
+      }
+
+      function buildOrderText() {
+        var fileText = currentFileName ? currentFileName : "(attach your design image)";
+        var pricing = getPricing();
+        return [
+          "Hi Jake Stickers!",
+          "",
+          "I'd like to request a custom sticker order:",
+          "- Design file: " + fileText,
+          "- Size: " + fmt(widthIn) + '" x ' + fmt(heightIn) + '" (' + pricing.multiplier.toFixed(2) + "x size multiplier)",
+          "- Quantity: " + quantity + " sticker" + (quantity === 1 ? "" : "s"),
+          "- Price each: " + fmtMoney(pricing.unitPrice),
+          "- Estimated total: " + fmtMoney(pricing.total),
+          "",
+          "(Remember to attach the image file to this email!)"
+        ].join("\n");
+      }
+
+      function updateUI() {
+        var sizeText = fmt(widthIn) + '" \u00d7 ' + fmt(heightIn) + '"';
+        var pricing = getPricing();
+        var longest = pricing.longest;
+
+        if (sizeBadge) sizeBadge.textContent = sizeText;
+        if (sliderReadout) sliderReadout.textContent = fmt(longest) + '"';
+        if (sizeSlider) sizeSlider.value = String(clamp(longest, 1, 8));
+        if (widthInput) widthInput.value = fmt(widthIn);
+        if (heightInput) heightInput.value = fmt(heightIn);
+        if (qtyInput) qtyInput.value = String(quantity);
+
+        if (summaryFile) summaryFile.textContent = currentFileName || "Not uploaded yet";
+        if (summarySize) summarySize.textContent = sizeText;
+        if (summaryMultiplier) summaryMultiplier.textContent = pricing.multiplier.toFixed(2) + "\u00d7";
+        if (summaryQty) summaryQty.textContent = quantity + " sticker" + (quantity === 1 ? "" : "s");
+        if (summaryUnit) summaryUnit.textContent = fmtMoney(pricing.unitPrice);
+        if (summaryTotal) summaryTotal.textContent = fmtMoney(pricing.total);
+
+        sizePills.forEach(function (pill) {
+          var target = parseFloat(pill.getAttribute("data-size"));
+          pill.classList.toggle("is-active", Math.abs(longest - target) < 0.05);
+        });
+
+        qtyPills.forEach(function (pill) {
+          var target = parseInt(pill.getAttribute("data-qty"), 10);
+          pill.classList.toggle("is-active", quantity === target);
+        });
+
+        // Scale the sticker visually on the 8" x 8" preview mat
+        if (previewImg && !previewWrap.hidden) {
+          var wPct = Math.min(92, (widthIn / MAT_INCHES) * 100);
+          var hPct = Math.min(82, (heightIn / MAT_INCHES) * 100);
+          previewImg.style.width = wPct.toFixed(2) + "%";
+          previewImg.style.height = hPct.toFixed(2) + "%";
+          previewImg.style.objectFit = lockAspect && lockAspect.checked ? "contain" : "fill";
+        }
+
+        if (requestLink) {
+          var subject = "Custom Sticker Order: " + fmt(widthIn) + 'x' + fmt(heightIn) + '" (' + quantity + " pcs)";
+          requestLink.href =
+            "mailto:sales@jakestickers.com?subject=" +
+            encodeURIComponent(subject) +
+            "&body=" +
+            encodeURIComponent(buildOrderText());
+        }
+      }
+
+      function applyLongestSide(longest) {
+        var target = clamp(longest, MIN_DIM, MAX_DIM);
+        if (aspect >= 1) {
+          widthIn = target;
+          heightIn = clamp(target / aspect, MIN_DIM, MAX_DIM);
+        } else {
+          heightIn = target;
+          widthIn = clamp(target * aspect, MIN_DIM, MAX_DIM);
+        }
+        updateUI();
+      }
+
+      function clearDesign() {
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+        }
+        currentFileName = "";
+        aspect = 1;
+        if (designInput) designInput.value = "";
+        if (previewImg) previewImg.removeAttribute("src");
+        if (previewWrap) previewWrap.hidden = true;
+        if (uploadEmpty) uploadEmpty.hidden = false;
+        if (previewActions) previewActions.hidden = true;
+        if (dropZone) dropZone.classList.remove("has-image");
+        if (fileMeta) fileMeta.textContent = "No file uploaded yet \u2014 preview stays private in your browser.";
+        showError("");
+        updateUI();
+      }
+
+      function loadFile(file) {
+        if (!file) return;
+        if (!file.type || file.type.indexOf("image/") !== 0) {
+          showError("Please upload an image file (PNG, JPG, WebP, GIF, or SVG).");
+          return;
+        }
+        showError("");
+        if (objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+        }
+        objectUrl = URL.createObjectURL(file);
+        currentFileName = file.name;
+
+        previewImg.onload = function () {
+          var nw = previewImg.naturalWidth || 1;
+          var nh = previewImg.naturalHeight || 1;
+          aspect = nw / nh;
+          var longest = clamp(Math.max(widthIn, heightIn), 1, 8);
+          applyLongestSide(longest);
+          if (fileMeta) {
+            fileMeta.textContent = file.name + " (" + nw + "\u00d7" + nh + " px) \u2014 stays private in your browser.";
+          }
+        };
+        previewImg.onerror = function () {
+          showError("Could not read that image file. Try another PNG, JPG, WebP, GIF, or SVG.");
+          clearDesign();
+        };
+        previewImg.src = objectUrl;
+        uploadEmpty.hidden = true;
+        previewWrap.hidden = false;
+        previewActions.hidden = false;
+        dropZone.classList.add("has-image");
+        updateUI();
+      }
+
+      function openFilePicker() {
+        if (designInput) designInput.click();
+      }
+
+      if (dropZone) {
+        dropZone.addEventListener("click", function (e) {
+          if (e.target === designInput) return;
+          openFilePicker();
+        });
+        dropZone.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openFilePicker();
+          }
+        });
+        ["dragenter", "dragover"].forEach(function (evt) {
+          dropZone.addEventListener(evt, function (e) {
+            e.preventDefault();
+            dropZone.classList.add("is-dragover");
+          });
+        });
+        ["dragleave", "drop"].forEach(function (evt) {
+          dropZone.addEventListener(evt, function (e) {
+            e.preventDefault();
+            dropZone.classList.remove("is-dragover");
+          });
+        });
+        dropZone.addEventListener("drop", function (e) {
+          var dt = e.dataTransfer;
+          if (dt && dt.files && dt.files.length) {
+            loadFile(dt.files[0]);
+          }
+        });
+      }
+
+      if (designInput) {
+        designInput.addEventListener("change", function () {
+          if (designInput.files && designInput.files.length) {
+            loadFile(designInput.files[0]);
+          }
+        });
+      }
+
+      if (replaceBtn) replaceBtn.addEventListener("click", openFilePicker);
+      if (removeBtn) removeBtn.addEventListener("click", clearDesign);
+
+      sizePills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          applyLongestSide(parseFloat(pill.getAttribute("data-size")));
+        });
+      });
+
+      if (sizeSlider) {
+        sizeSlider.addEventListener("input", function () {
+          applyLongestSide(parseFloat(sizeSlider.value));
+        });
+      }
+
+      if (widthInput) {
+        widthInput.addEventListener("input", function () {
+          var v = parseFloat(widthInput.value);
+          if (isNaN(v)) return;
+          widthIn = clamp(v, MIN_DIM, MAX_DIM);
+          if (lockAspect && lockAspect.checked) {
+            heightIn = clamp(widthIn / aspect, MIN_DIM, MAX_DIM);
+          }
+          updateUI();
+        });
+      }
+
+      if (heightInput) {
+        heightInput.addEventListener("input", function () {
+          var v = parseFloat(heightInput.value);
+          if (isNaN(v)) return;
+          heightIn = clamp(v, MIN_DIM, MAX_DIM);
+          if (lockAspect && lockAspect.checked) {
+            widthIn = clamp(heightIn * aspect, MIN_DIM, MAX_DIM);
+          }
+          updateUI();
+        });
+      }
+
+      if (lockAspect) {
+        lockAspect.addEventListener("change", function () {
+          if (lockAspect.checked) {
+            applyLongestSide(Math.max(widthIn, heightIn));
+          } else {
+            updateUI();
+          }
+        });
+      }
+
+      function setQuantity(next) {
+        var n = parseInt(next, 10);
+        if (isNaN(n)) return;
+        quantity = clamp(n, MIN_QTY, MAX_QTY);
+        updateUI();
+      }
+
+      qtyPills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          setQuantity(pill.getAttribute("data-qty"));
+        });
+      });
+
+      if (qtyMinus) qtyMinus.addEventListener("click", function () { setQuantity(quantity - 1); });
+      if (qtyPlus) qtyPlus.addEventListener("click", function () { setQuantity(quantity + 1); });
+      if (qtyInput) {
+        qtyInput.addEventListener("input", function () {
+          if (qtyInput.value === "") return;
+          setQuantity(qtyInput.value);
+        });
+        qtyInput.addEventListener("blur", function () {
+          if (!qtyInput.value) setQuantity(1);
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var text = buildOrderText();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              copyBtn.textContent = "Copied!";
+              setTimeout(function () { copyBtn.textContent = "Copy Details"; }, 1800);
+            }).catch(function () {
+              copyBtn.textContent = "Copy failed";
+              setTimeout(function () { copyBtn.textContent = "Copy Details"; }, 1800);
+            });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            copyBtn.textContent = "Copied!";
+            setTimeout(function () { copyBtn.textContent = "Copy Details"; }, 1800);
+          }
+        });
+      }
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
