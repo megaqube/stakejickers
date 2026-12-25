@@ -814,9 +814,19 @@ body {
   color: #44403c;
 }
 
+.status-tag.is-uncommon {
+  background: #e6f9ec;
+  color: #166534;
+}
+
 .status-tag.is-rare {
   background: #e8f1ff;
   color: #1d4ed8;
+}
+
+.status-tag.is-epic {
+  background: #f3e8ff;
+  color: #7e22ce;
 }
 
 .status-tag.is-legendary {
