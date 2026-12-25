@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -46,11 +46,29 @@
         <button type="button" class="filter-pill" data-filter="seasonal" aria-pressed="false">Seasonal</button>
         <button type="button" class="filter-pill" data-filter="pack" aria-pressed="false">Packs</button>
       </div>
+
+      <div class="rarity-filter" id="rarity-filter" hidden>
+        <label class="rarity-label" for="rarity-select">Rarity</label>
+        <div class="rarity-select-wrap">
+          <select id="rarity-select" class="rarity-select" aria-label="Filter characters by rarity">
+            <option value="all">All Rarities</option>
+            <option value="common">Common</option>
+            <option value="uncommon">Uncommon</option>
+            <option value="rare">Rare</option>
+            <option value="epic">Epic</option>
+            <option value="legendary">Legendary</option>
+            <option value="mythical">Mythical</option>
+          </select>
+          <svg class="rarity-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </div>
+      </div>
     </header>
 
     <section class="catalog-grid" aria-label="Upcoming sticker catalog">
       <!-- Placeholder Entry 1: Classic Jake -->
-      <article class="sticker-card" data-category="character">
+      <article class="sticker-card" data-category="character" data-rarity="common">
         <div class="sticker-card-media">
           <span class="status-tag is-preview">Drop 01</span>
           <img
@@ -69,7 +87,10 @@
           </div>
           <p class="sticker-card-desc">The original Jake die-cut vinyl sticker &mdash; matte, waterproof, and ready for laptops or bottles.</p>
           <div class="sticker-card-meta">
-            <span class="spec-chip">3&quot; Die-Cut</span>
+            <div class="sticker-card-chips">
+              <span class="spec-chip">3&quot; Die-Cut</span>
+              <span class="rarity-chip is-common">Common</span>
+            </div>
             <a class="inquire-link" href="mailto:sales@jakestickers.com?subject=Sticker%20Inquiry%3A%20Classic%20Jake">Ask about this</a>
           </div>
         </div>
@@ -101,8 +122,95 @@
         </div>
       </article>
 
+      <!-- Dino Jake -->
+      <article class="sticker-card" data-category="character" data-rarity="rare">
+        <div class="sticker-card-media">
+          <span class="status-tag is-rare">Rare</span>
+          <img
+            src="assets/dino-jake.png"
+            alt="Dino Jake vinyl sticker preview"
+            class="catalog-art"
+            width="240"
+            height="323"
+            loading="lazy"
+          />
+        </div>
+        <div class="sticker-card-body">
+          <div class="sticker-card-head">
+            <h2 class="sticker-card-title">Dino Jake</h2>
+            <span class="price-tag">$TBD</span>
+          </div>
+          <p class="sticker-card-desc">Jake suited up in a cozy dinosaur costume &mdash; matte, waterproof, and ready to stomp onto laptops or bottles.</p>
+          <div class="sticker-card-meta">
+            <div class="sticker-card-chips">
+              <span class="spec-chip">3&quot; Die-Cut</span>
+              <span class="rarity-chip is-rare">Rare</span>
+            </div>
+            <a class="inquire-link" href="mailto:sales@jakestickers.com?subject=Sticker%20Inquiry%3A%20Dino%20Jake">Ask about this</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Princess Jake -->
+      <article class="sticker-card" data-category="character" data-rarity="legendary">
+        <div class="sticker-card-media">
+          <span class="status-tag is-legendary">Legendary</span>
+          <img
+            src="assets/princess-jake.png"
+            alt="Princess Jake vinyl sticker preview"
+            class="catalog-art"
+            width="240"
+            height="376"
+            loading="lazy"
+          />
+        </div>
+        <div class="sticker-card-body">
+          <div class="sticker-card-head">
+            <h2 class="sticker-card-title">Princess Jake</h2>
+            <span class="price-tag">$TBD</span>
+          </div>
+          <p class="sticker-card-desc">Jake crowned in royal style with a pink ruffled gown &mdash; matte, waterproof, and fit for laptops or bottles.</p>
+          <div class="sticker-card-meta">
+            <div class="sticker-card-chips">
+              <span class="spec-chip">3&quot; Die-Cut</span>
+              <span class="rarity-chip is-legendary">Legendary</span>
+            </div>
+            <a class="inquire-link" href="mailto:sales@jakestickers.com?subject=Sticker%20Inquiry%3A%20Princess%20Jake">Ask about this</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Football Jake -->
+      <article class="sticker-card" data-category="character" data-rarity="common">
+        <div class="sticker-card-media">
+          <span class="status-tag is-common">Common</span>
+          <img
+            src="assets/football-jake.png"
+            alt="Football Jake vinyl sticker preview"
+            class="catalog-art"
+            width="240"
+            height="276"
+            loading="lazy"
+          />
+        </div>
+        <div class="sticker-card-body">
+          <div class="sticker-card-head">
+            <h2 class="sticker-card-title">Football Jake</h2>
+            <span class="price-tag">$TBD</span>
+          </div>
+          <p class="sticker-card-desc">Jake tucked inside a cozy football costume &mdash; matte, waterproof, and game-day ready for laptops or bottles.</p>
+          <div class="sticker-card-meta">
+            <div class="sticker-card-chips">
+              <span class="spec-chip">3&quot; Die-Cut</span>
+              <span class="rarity-chip is-common">Common</span>
+            </div>
+            <a class="inquire-link" href="mailto:sales@jakestickers.com?subject=Sticker%20Inquiry%3A%20Football%20Jake">Ask about this</a>
+          </div>
+        </div>
+      </article>
+
       <!-- Placeholder Entry 3: Mystery Drop -->
-      <article class="sticker-card is-placeholder" data-category="character">
+      <article class="sticker-card is-placeholder" data-category="character" data-rarity="uncommon">
         <div class="sticker-card-media">
           <span class="status-tag">Coming Soon</span>
           <div class="mystery-slot" aria-hidden="true">
@@ -117,7 +225,10 @@
           </div>
           <p class="sticker-card-desc">Placeholder for the next character design in the Jake Stickers lineup. Artwork reveal coming soon.</p>
           <div class="sticker-card-meta">
-            <span class="spec-chip">Die-Cut Vinyl</span>
+            <div class="sticker-card-chips">
+              <span class="spec-chip">Die-Cut Vinyl</span>
+              <span class="rarity-chip is-uncommon">Uncommon</span>
+            </div>
             <span class="coming-note">In progress</span>
           </div>
         </div>
@@ -168,7 +279,7 @@
       </article>
 
       <!-- Placeholder Entry 6: Mystery Drop -->
-      <article class="sticker-card is-placeholder" data-category="character">
+      <article class="sticker-card is-placeholder" data-category="character" data-rarity="legendary">
         <div class="sticker-card-media">
           <span class="status-tag">Coming Soon</span>
           <div class="mystery-slot" aria-hidden="true">
@@ -183,12 +294,19 @@
           </div>
           <p class="sticker-card-desc">Another fresh design cooking on the drawing board. Check back soon for the full sheet reveal.</p>
           <div class="sticker-card-meta">
-            <span class="spec-chip">Die-Cut Vinyl</span>
+            <div class="sticker-card-chips">
+              <span class="spec-chip">Die-Cut Vinyl</span>
+              <span class="rarity-chip is-legendary">Legendary</span>
+            </div>
             <span class="coming-note">In progress</span>
           </div>
         </div>
       </article>
     </section>
+
+    <p class="catalog-empty" id="catalog-empty" aria-live="polite" hidden>
+      No characters match this rarity yet &mdash; check back soon!
+    </p>
 
     <section class="catalog-cta" aria-label="Release inquiries">
       <h2 class="catalog-cta-title">Want to get notified or ask about a drop?</h2>
@@ -219,21 +337,47 @@
 
       var pills = document.querySelectorAll(".filter-pill");
       var cards = document.querySelectorAll(".sticker-card");
+      var rarityFilter = document.getElementById("rarity-filter");
+      var raritySelect = document.getElementById("rarity-select");
+      var emptyState = document.getElementById("catalog-empty");
+      var activeCategory = "all";
+
+      function applyFilters() {
+        var rarity = activeCategory === "character" && raritySelect ? raritySelect.value : "all";
+        var visibleCount = 0;
+
+        if (rarityFilter) {
+          rarityFilter.hidden = activeCategory !== "character";
+        }
+
+        cards.forEach(function (card) {
+          var matchesCategory = activeCategory === "all" || card.getAttribute("data-category") === activeCategory;
+          var matchesRarity = rarity === "all" || card.getAttribute("data-rarity") === rarity;
+          var show = matchesCategory && matchesRarity;
+          card.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyState) {
+          emptyState.hidden = visibleCount > 0;
+        }
+      }
 
       pills.forEach(function (pill) {
         pill.addEventListener("click", function () {
-          var filter = pill.getAttribute("data-filter");
+          activeCategory = pill.getAttribute("data-filter") || "all";
           pills.forEach(function (p) {
             var active = p === pill;
             p.classList.toggle("is-active", active);
             p.setAttribute("aria-pressed", active ? "true" : "false");
           });
-          cards.forEach(function (card) {
-            var matches = filter === "all" || card.getAttribute("data-category") === filter;
-            card.hidden = !matches;
-          });
+          applyFilters();
         });
       });
+
+      if (raritySelect) {
+        raritySelect.addEventListener("change", applyFilters);
+      }
     })();
   </script>
 </body>
