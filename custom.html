@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -219,6 +219,23 @@
       <p>&copy; <span id="year">2026</span> Jake Stickers &middot; jakestickers.com</p>
     </footer>
   </main>
+
+  <div class="leave-modal-backdrop" id="leave-modal" role="dialog" aria-modal="true" aria-labelledby="leave-modal-title" hidden>
+    <div class="leave-modal">
+      <div class="badge leave-badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>Heads up!</span>
+      </div>
+      <h2 class="leave-modal-title" id="leave-modal-title">Leave Custom Stickers?</h2>
+      <p class="leave-modal-copy">
+        If you switch to another page, anything you uploaded or changed on the Custom Stickers page will reset.
+      </p>
+      <div class="leave-modal-actions">
+        <button type="button" class="secondary-link copy-btn" id="leave-stay-btn">Stay here</button>
+        <button type="button" class="catalog-link leave-confirm-btn" id="leave-confirm-btn">Leave &amp; reset</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -579,6 +596,79 @@
           }
         });
       }
+
+      var leaveModal = document.getElementById("leave-modal");
+      var leaveStayBtn = document.getElementById("leave-stay-btn");
+      var leaveConfirmBtn = document.getElementById("leave-confirm-btn");
+      var pendingHref = null;
+      var lastFocusedBeforeModal = null;
+      var allowLeave = false;
+
+      function hasChanges() {
+        var uploaded = Boolean(currentFileName);
+        var sizeChanged = Math.abs(widthIn - 2.0) > 0.01 || Math.abs(heightIn - 2.0) > 0.01;
+        var qtyChanged = quantity !== 25;
+        var lockChanged = lockAspect ? !lockAspect.checked : false;
+        return uploaded || sizeChanged || qtyChanged || lockChanged;
+      }
+
+      function openLeaveModal(href, triggerEl) {
+        if (!leaveModal) return;
+        pendingHref = href;
+        lastFocusedBeforeModal = triggerEl || document.activeElement;
+        leaveModal.hidden = false;
+        if (leaveStayBtn) leaveStayBtn.focus();
+      }
+
+      function closeLeaveModal() {
+        if (!leaveModal) return;
+        leaveModal.hidden = true;
+        pendingHref = null;
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+          lastFocusedBeforeModal.focus();
+        }
+        lastFocusedBeforeModal = null;
+      }
+
+      document.querySelectorAll(".site-nav a[href]").forEach(function (link) {
+        link.addEventListener("click", function (e) {
+          if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+            return;
+          }
+          if (link.getAttribute("aria-current") === "page") return;
+          var href = link.getAttribute("href");
+          if (!href || href.indexOf("mailto:") === 0 || href.indexOf("#") === 0) return;
+          if (!hasChanges()) return;
+          e.preventDefault();
+          openLeaveModal(href, link);
+        });
+      });
+
+      if (leaveStayBtn) leaveStayBtn.addEventListener("click", closeLeaveModal);
+      if (leaveConfirmBtn) {
+        leaveConfirmBtn.addEventListener("click", function () {
+          if (!pendingHref) return;
+          allowLeave = true;
+          window.location.href = pendingHref;
+        });
+      }
+      if (leaveModal) {
+        leaveModal.addEventListener("click", function (e) {
+          if (e.target === leaveModal) closeLeaveModal();
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && leaveModal && !leaveModal.hidden) {
+          closeLeaveModal();
+        }
+      });
+
+      window.addEventListener("beforeunload", function (e) {
+        if (!allowLeave && hasChanges()) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
 
       updateUI();
     })();
