@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Games · Jake Stickers</title>
+  <meta name="description" content="Play Jake-themed mini games — Jake Memory Match, Whack-a-Jake, and Catch the Stickers!" />
+  <meta property="og:title" content="Games · Jake Stickers" />
+  <meta property="og:description" content="Play Jake-themed mini games — Jake Memory Match, Whack-a-Jake, and Catch the Stickers!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jakestickers.com/games.html" />
+  <meta property="og:image" content="https://jakestickers.com/assets/jake-logo.png" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=15" />
+</head>
+<body>
+  <main class="page page-catalog">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="nav-brand" href="./">
+        <img src="assets/favicon.png" alt="" width="28" height="28" />
+        <span>Jake Stickers</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="./">Home</a>
+        <a class="nav-link" href="catalog.html">New Releases</a>
+        <a class="nav-link" href="custom.html">Custom Stickers</a>
+        <a class="nav-link is-active" href="games.html" aria-current="page">Games</a>
+      </div>
+    </nav>
+
+    <header class="catalog-hero">
+      <div class="badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span>Jake Arcade</span>
+      </div>
+      <h1 class="title">Jake Games</h1>
+      <p class="tagline catalog-tagline">
+        Take a sticker break and play four Jake-themed mini games featuring your favorite characters!
+      </p>
+
+      <div class="filter-bar game-tabs" role="tablist" aria-label="Choose a mini game">
+        <button type="button" class="filter-pill is-active" role="tab" id="tab-memory" data-game="memory" aria-selected="true" aria-controls="game-memory">Memory Match</button>
+        <button type="button" class="filter-pill" role="tab" id="tab-whack" data-game="whack" aria-selected="false" aria-controls="game-whack">Whack-a-Jake</button>
+        <button type="button" class="filter-pill" role="tab" id="tab-catch" data-game="catch" aria-selected="false" aria-controls="game-catch">Catch the Stickers</button>
+        <button type="button" class="filter-pill" role="tab" id="tab-tug" data-game="tug" aria-selected="false" aria-controls="game-tug">Tug of War</button>
+      </div>
+    </header>
+
+    <!-- Game 1: Memory Match -->
+    <section class="game-panel" id="game-memory" role="tabpanel" aria-labelledby="tab-memory">
+      <div class="game-panel-head">
+        <div>
+          <h2 class="game-title">Jake Memory Match</h2>
+          <p class="game-subtitle">Flip two cards at a time to match all 8 sticker pairs.</p>
+        </div>
+        <button type="button" class="game-btn" id="mem-reset">New Game</button>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat-pill"><span>Moves</span><strong id="mem-moves">0</strong></div>
+        <div class="stat-pill"><span>Matches</span><strong id="mem-matches">0 / 8</strong></div>
+        <div class="stat-pill"><span>Time</span><strong id="mem-time">0s</strong></div>
+        <div class="stat-pill is-best"><span>Best Moves</span><strong id="mem-best">&mdash;</strong></div>
+      </div>
+
+      <div class="memory-grid" id="memory-grid" aria-label="Memory match cards"></div>
+
+      <div class="game-banner" id="mem-banner" aria-live="polite" hidden>
+        <strong id="mem-banner-title">You matched them all!</strong>
+        <span id="mem-banner-copy"></span>
+        <button type="button" class="game-btn is-small" id="mem-play-again">Play Again</button>
+      </div>
+    </section>
+
+    <!-- Game 2: Whack-a-Jake -->
+    <section class="game-panel" id="game-whack" role="tabpanel" aria-labelledby="tab-whack" hidden>
+      <div class="game-panel-head">
+        <div>
+          <h2 class="game-title">Whack-a-Jake!</h2>
+          <p class="game-subtitle">Tap Jakes (+1) and Festive Hamster (+3). Don't bonk Bald Crying Jake (&minus;1)!</p>
+        </div>
+        <button type="button" class="game-btn" id="whack-start">Start Game</button>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat-pill"><span>Score</span><strong id="whack-score">0</strong></div>
+        <div class="stat-pill"><span>Time</span><strong id="whack-time">30s</strong></div>
+        <div class="stat-pill"><span>Streak</span><strong id="whack-streak">0</strong></div>
+        <div class="stat-pill is-best"><span>Best</span><strong id="whack-best">0</strong></div>
+      </div>
+
+      <div class="whack-grid" id="whack-grid" aria-label="Whack-a-Jake board"></div>
+
+      <div class="game-banner" id="whack-banner" aria-live="polite" hidden>
+        <strong id="whack-banner-title">Time's up!</strong>
+        <span id="whack-banner-copy"></span>
+        <button type="button" class="game-btn is-small" id="whack-play-again">Play Again</button>
+      </div>
+    </section>
+
+    <!-- Game 3: Catch the Stickers -->
+    <section class="game-panel" id="game-catch" role="tabpanel" aria-labelledby="tab-catch" hidden>
+      <div class="game-panel-head">
+        <div>
+          <h2 class="game-title">Catch the Stickers!</h2>
+          <p class="game-subtitle">Move the tray with mouse, touch, or arrow keys. Catch Jakes (+1), Boba/Hamster (+3), dodge Bald Crying Jake!</p>
+        </div>
+        <button type="button" class="game-btn" id="catch-start">Start Game</button>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat-pill"><span>Score</span><strong id="catch-score">0</strong></div>
+        <div class="stat-pill"><span>Lives</span><strong id="catch-lives">&hearts;&hearts;&hearts;</strong></div>
+        <div class="stat-pill is-best"><span>Best</span><strong id="catch-best">0</strong></div>
+      </div>
+
+      <div class="catch-arena" id="catch-arena" tabindex="0" aria-label="Catch the Stickers play area">
+        <div class="catch-items" id="catch-items"></div>
+        <div class="catch-basket" id="catch-basket" aria-hidden="true">
+          <span>JAKE</span>
+        </div>
+        <div class="catch-overlay" id="catch-overlay">
+          <p class="catch-overlay-title" id="catch-overlay-title">Ready to catch?</p>
+          <p class="catch-overlay-copy" id="catch-overlay-copy">Slide left &amp; right or use &larr; / &rarr; keys.</p>
+          <button type="button" class="game-btn" id="catch-overlay-btn">Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game 4: Tug of War -->
+    <section class="game-panel" id="game-tug" role="tabpanel" aria-labelledby="tab-tug" hidden>
+      <div class="game-panel-head">
+        <div>
+          <h2 class="game-title">Tug of War!</h2>
+          <p class="game-subtitle">2-player click-speed showdown! <strong>Blue</strong> taps the <strong>A</strong> key &middot; <strong>Red</strong> taps the <strong>L</strong> key.</p>
+        </div>
+        <button type="button" class="game-btn" id="tug-start">Start Match</button>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat-pill is-blue-stat"><span>Blue Wins</span><strong id="tug-blue-wins">0</strong></div>
+        <div class="stat-pill"><span>Status</span><strong id="tug-status">Ready</strong></div>
+        <div class="stat-pill"><span>Time</span><strong id="tug-time">0.0s</strong></div>
+        <div class="stat-pill is-red-stat"><span>Red Wins</span><strong id="tug-red-wins">0</strong></div>
+      </div>
+
+      <div class="tug-arena">
+        <div class="tug-bar-labels" aria-hidden="true">
+          <span class="tug-side-label is-blue">BLUE (A)</span>
+          <span class="tug-side-label is-red">RED (L)</span>
+        </div>
+
+        <div class="tug-bar" id="tug-bar" role="progressbar" aria-label="Tug of war position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <div class="tug-fill-blue" id="tug-fill-blue"></div>
+          <div class="tug-fill-red" id="tug-fill-red"></div>
+          <span class="tug-tick" style="left: 25%;" aria-hidden="true"></span>
+          <span class="tug-tick is-center" style="left: 50%;" aria-hidden="true"></span>
+          <span class="tug-tick" style="left: 75%;" aria-hidden="true"></span>
+          <div class="tug-marker" id="tug-marker" aria-hidden="true"></div>
+        </div>
+
+        <div class="tug-teams">
+          <div class="tug-team is-blue" id="tug-team-blue">
+            <img src="assets/shark-jake.png" alt="Blue team mascot, Shark Jake" class="tug-mascot" draggable="false" />
+            <div class="tug-metrics">
+              <strong id="tug-blue-clicks">0</strong>
+              <span id="tug-blue-cps">0.0 / sec</span>
+            </div>
+            <button type="button" class="tug-key-btn is-blue" id="tug-blue-btn">
+              <kbd>A</kbd>
+              <span>PULL BLUE</span>
+            </button>
+          </div>
+
+          <div class="tug-vs" id="tug-vs" aria-live="polite">VS</div>
+
+          <div class="tug-team is-red" id="tug-team-red">
+            <img src="assets/jake-logo.png" alt="Red team mascot, Classic Jake" class="tug-mascot" draggable="false" />
+            <div class="tug-metrics">
+              <strong id="tug-red-clicks">0</strong>
+              <span id="tug-red-cps">0.0 / sec</span>
+            </div>
+            <button type="button" class="tug-key-btn is-red" id="tug-red-btn">
+              <kbd>L</kbd>
+              <span>PULL RED</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-banner" id="tug-banner" aria-live="polite" hidden>
+        <strong id="tug-banner-title">Match over!</strong>
+        <span id="tug-banner-copy"></span>
+        <button type="button" class="game-btn is-small" id="tug-play-again">Rematch</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>&copy; <span id="year">2026</span> Jake Stickers &middot; jakestickers.com</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      var STICKERS = [
+        { name: "Classic Jake", src: "assets/jake-logo.png" },
+        { name: "Dino Jake", src: "assets/dino-jake.png" },
+        { name: "Princess Jake", src: "assets/princess-jake.png" },
+        { name: "Football Jake", src: "assets/football-jake.png" },
+        { name: "Bald Jake", src: "assets/bald-jake.png" },
+        { name: "Shark Jake", src: "assets/shark-jake.png" },
+        { name: "Cat Jake", src: "assets/cat-jake.png" },
+        { name: "Cowboy Jake", src: "assets/cowboy-jake.png" },
+        { name: "Spider Jake", src: "assets/spider-jake.png" },
+        { name: "Taco Jake", src: "assets/taco-jake.png" },
+        { name: "Boba Jake", src: "assets/boba-jake.png" },
+        { name: "Dog Jake", src: "assets/dog-jake.png" },
+        { name: "Miku Cosplay", src: "assets/miku-cosplay.png" },
+        { name: "Golden Freddy Jake", src: "assets/golden-freddy-jake.png" },
+        { name: "Hat Jake", src: "assets/hat-jake.png" },
+        { name: "Festive Hamster", src: "assets/hamster.png" }
+      ];
+      var CRYING_JAKE = { name: "Bald Crying Jake", src: "assets/bald-crying-jake.png" };
+      var BONUS_STICKERS = [
+        { name: "Festive Hamster", src: "assets/hamster.png" },
+        { name: "Boba Jake", src: "assets/boba-jake.png" }
+      ];
+
+      function shuffle(list) {
+        var arr = list.slice();
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function readBest(key, fallback) {
+        try {
+          var v = localStorage.getItem(key);
+          return v !== null ? Number(v) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function writeBest(key, value) {
+        try {
+          localStorage.setItem(key, String(value));
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      /* ---------------------------------- */
+      /* Tab Switching                      */
+      /* ---------------------------------- */
+      var tabButtons = document.querySelectorAll(".game-tabs [role='tab']");
+      var panels = {
+        memory: document.getElementById("game-memory"),
+        whack: document.getElementById("game-whack"),
+        catch: document.getElementById("game-catch"),
+        tug: document.getElementById("game-tug")
+      };
+
+      function switchGame(name) {
+        if (name !== "whack") stopWhackGame(false);
+        if (name !== "catch") stopCatchGame(false);
+        if (name !== "tug") stopTugGame(false);
+
+        tabButtons.forEach(function (btn) {
+          var active = btn.getAttribute("data-game") === name;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        Object.keys(panels).forEach(function (key) {
+          if (panels[key]) panels[key].hidden = key !== name;
+        });
+      }
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchGame(btn.getAttribute("data-game"));
+        });
+      });
+
+      /* ---------------------------------- */
+      /* Game 1: Jake Memory Match          */
+      /* ---------------------------------- */
+      var memGrid = document.getElementById("memory-grid");
+      var memMovesEl = document.getElementById("mem-moves");
+      var memMatchesEl = document.getElementById("mem-matches");
+      var memTimeEl = document.getElementById("mem-time");
+      var memBestEl = document.getElementById("mem-best");
+      var memBanner = document.getElementById("mem-banner");
+      var memBannerCopy = document.getElementById("mem-banner-copy");
+      var memResetBtn = document.getElementById("mem-reset");
+      var memPlayAgainBtn = document.getElementById("mem-play-again");
+
+      var memFirst = null;
+      var memSecond = null;
+      var memLocked = false;
+      var memMoves = 0;
+      var memMatches = 0;
+      var memSeconds = 0;
+      var memTimer = null;
+      var memBest = readBest("jake_mem_best", null);
+
+      function updateMemBestUI() {
+        if (memBestEl) {
+          memBestEl.textContent = memBest ? String(memBest) : "\u2014";
+        }
+      }
+
+      function stopMemTimer() {
+        if (memTimer !== null) {
+          clearInterval(memTimer);
+          memTimer = null;
+        }
+      }
+
+      function startMemTimer() {
+        if (memTimer !== null) return;
+        memTimer = setInterval(function () {
+          memSeconds += 1;
+          if (memTimeEl) memTimeEl.textContent = memSeconds + "s";
+        }, 1000);
+      }
+
+      function initMemory() {
+        stopMemTimer();
+        memFirst = null;
+        memSecond = null;
+        memLocked = false;
+        memMoves = 0;
+        memMatches = 0;
+        memSeconds = 0;
+        if (memMovesEl) memMovesEl.textContent = "0";
+        if (memMatchesEl) memMatchesEl.textContent = "0 / 8";
+        if (memTimeEl) memTimeEl.textContent = "0s";
+        if (memBanner) memBanner.hidden = true;
+        updateMemBestUI();
+
+        var picks = shuffle(STICKERS).slice(0, 8);
+        var deck = shuffle(picks.concat(picks));
+        memGrid.innerHTML = "";
+
+        deck.forEach(function (item) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mem-card";
+          btn.setAttribute("data-name", item.name);
+          btn.setAttribute("aria-label", "Flip sticker card");
+          btn.innerHTML =
+            '<span class="mem-card-inner">' +
+              '<span class="mem-card-face mem-card-front" aria-hidden="true">?</span>' +
+              '<span class="mem-card-face mem-card-back">' +
+                '<img src="' + item.src + '" alt="' + item.name + '" loading="lazy" draggable="false" />' +
+              '</span>' +
+            '</span>';
+          btn.addEventListener("click", function () { handleMemClick(btn, item); });
+          memGrid.appendChild(btn);
+        });
+      }
+
+      function handleMemClick(card, item) {
+        if (memLocked || card.classList.contains("is-flipped") || card.classList.contains("is-matched")) {
+          return;
+        }
+        startMemTimer();
+        card.classList.add("is-flipped");
+        card.setAttribute("aria-label", item.name);
+
+        if (!memFirst) {
+          memFirst = card;
+          return;
+        }
+
+        memSecond = card;
+        memMoves += 1;
+        if (memMovesEl) memMovesEl.textContent = String(memMoves);
+
+        if (memFirst.getAttribute("data-name") === memSecond.getAttribute("data-name")) {
+          memFirst.classList.add("is-matched");
+          memSecond.classList.add("is-matched");
+          memMatches += 1;
+          if (memMatchesEl) memMatchesEl.textContent = memMatches + " / 8";
+          memFirst = null;
+          memSecond = null;
+
+          if (memMatches === 8) {
+            stopMemTimer();
+            var isNewBest = !memBest || memMoves < memBest;
+            if (isNewBest) {
+              memBest = memMoves;
+              writeBest("jake_mem_best", memBest);
+              updateMemBestUI();
+            }
+            if (memBannerCopy) {
+              memBannerCopy.textContent =
+                memMoves + " moves in " + memSeconds + "s" + (isNewBest ? " (New Best!)" : ".");
+            }
+            if (memBanner) memBanner.hidden = false;
+          }
+        } else {
+          memLocked = true;
+          var a = memFirst;
+          var b = memSecond;
+          setTimeout(function () {
+            a.classList.remove("is-flipped");
+            b.classList.remove("is-flipped");
+            a.setAttribute("aria-label", "Flip sticker card");
+            b.setAttribute("aria-label", "Flip sticker card");
+            memFirst = null;
+            memSecond = null;
+            memLocked = false;
+          }, 720);
+        }
+      }
+
+      if (memResetBtn) memResetBtn.addEventListener("click", initMemory);
+      if (memPlayAgainBtn) memPlayAgainBtn.addEventListener("click", initMemory);
+      initMemory();
+
+      /* ---------------------------------- */
+      /* Game 2: Whack-a-Jake!              */
+      /* ---------------------------------- */
+      var whackGrid = document.getElementById("whack-grid");
+      var whackScoreEl = document.getElementById("whack-score");
+      var whackTimeEl = document.getElementById("whack-time");
+      var whackStreakEl = document.getElementById("whack-streak");
+      var whackBestEl = document.getElementById("whack-best");
+      var whackStartBtn = document.getElementById("whack-start");
+      var whackBanner = document.getElementById("whack-banner");
+      var whackBannerCopy = document.getElementById("whack-banner-copy");
+      var whackPlayAgainBtn = document.getElementById("whack-play-again");
+
+      var whackHoles = [];
+      var whackScore = 0;
+      var whackTime = 30;
+      var whackStreak = 0;
+      var whackBest = readBest("jake_whack_best", 0);
+      var whackRunning = false;
+      var whackCountdown = null;
+      var whackSpawner = null;
+      var whackHideTimers = [];
+
+      if (whackBestEl) whackBestEl.textContent = String(whackBest);
+
+      for (var h = 0; h < 9; h++) {
+        (function (holeIndex) {
+          var hole = document.createElement("button");
+          hole.type = "button";
+          hole.className = "whack-hole";
+          hole.setAttribute("aria-label", "Sticker hole " + (holeIndex + 1));
+          hole.innerHTML =
+            '<span class="whack-slot">' +
+              '<img class="whack-sprite" alt="" draggable="false" />' +
+              '<span class="whack-float" aria-hidden="true"></span>' +
+            '</span>' +
+            '<span class="whack-rim" aria-hidden="true"></span>';
+          hole.addEventListener("click", function () { handleWhack(hole); });
+          whackGrid.appendChild(hole);
+          whackHoles.push(hole);
+        })(h);
+      }
+
+      function clearWhackTimers() {
+        if (whackCountdown !== null) {
+          clearInterval(whackCountdown);
+          whackCountdown = null;
+        }
+        if (whackSpawner !== null) {
+          clearTimeout(whackSpawner);
+          whackSpawner = null;
+        }
+        while (whackHideTimers.length) {
+          clearTimeout(whackHideTimers.pop());
+        }
+      }
+
+      function hideHole(hole) {
+        hole.classList.remove("is-up", "is-bonus", "is-bad", "is-hit");
+        hole.removeAttribute("data-kind");
+      }
+
+      function showWhackFloat(hole, text, kind) {
+        var el = hole.querySelector(".whack-float");
+        if (!el) return;
+        el.textContent = text;
+        el.className = "whack-float is-show " + kind;
+        setTimeout(function () {
+          el.className = "whack-float";
+        }, 520);
+      }
+
+      function handleWhack(hole) {
+        if (!whackRunning || !hole.classList.contains("is-up") || hole.classList.contains("is-hit")) {
+          return;
+        }
+        var kind = hole.getAttribute("data-kind");
+        hole.classList.add("is-hit");
+
+        if (kind === "bonus") {
+          whackScore += 3;
+          whackStreak += 1;
+          showWhackFloat(hole, "+3!", "is-bonus");
+        } else if (kind === "bad") {
+          whackScore = Math.max(0, whackScore - 1);
+          whackStreak = 0;
+          showWhackFloat(hole, "-1", "is-bad");
+        } else {
+          whackScore += 1;
+          whackStreak += 1;
+          showWhackFloat(hole, "+1", "is-good");
+        }
+
+        if (whackScoreEl) whackScoreEl.textContent = String(whackScore);
+        if (whackStreakEl) whackStreakEl.textContent = String(whackStreak);
+
+        setTimeout(function () { hideHole(hole); }, 180);
+      }
+
+      function spawnWhack() {
+        if (!whackRunning) return;
+        var available = whackHoles.filter(function (hole) {
+          return !hole.classList.contains("is-up");
+        });
+        if (available.length) {
+          var hole = available[Math.floor(Math.random() * available.length)];
+          var img = hole.querySelector(".whack-sprite");
+          var roll = Math.random();
+          var kind = "normal";
+          var pick;
+
+          if (roll < 0.14) {
+            kind = "bonus";
+            pick = BONUS_STICKERS[0];
+          } else if (roll < 0.30) {
+            kind = "bad";
+            pick = CRYING_JAKE;
+          } else {
+            pick = STICKERS[Math.floor(Math.random() * (STICKERS.length - 1))];
+          }
+
+          img.src = pick.src;
+          img.alt = pick.name;
+          hole.setAttribute("data-kind", kind);
+          hole.classList.remove("is-bonus", "is-bad", "is-hit");
+          if (kind === "bonus") hole.classList.add("is-bonus");
+          if (kind === "bad") hole.classList.add("is-bad");
+          hole.classList.add("is-up");
+
+          var speedFactor = (30 - whackTime) / 30;
+          var stayMs = Math.max(680, 1280 - speedFactor * 480 + Math.random() * 260);
+          var tid = setTimeout(function () { hideHole(hole); }, stayMs);
+          whackHideTimers.push(tid);
+        }
+
+        var nextDelay = Math.max(380, 760 - ((30 - whackTime) / 30) * 320 + Math.random() * 180);
+        whackSpawner = setTimeout(spawnWhack, nextDelay);
+      }
+
+      function stopWhackGame(showResults) {
+        whackRunning = false;
+        clearWhackTimers();
+        whackHoles.forEach(hideHole);
+        if (whackStartBtn) whackStartBtn.textContent = "Start Game";
+
+        if (showResults) {
+          var newBest = whackScore > whackBest;
+          if (newBest) {
+            whackBest = whackScore;
+            writeBest("jake_whack_best", whackBest);
+            if (whackBestEl) whackBestEl.textContent = String(whackBest);
+          }
+          if (whackBannerCopy) {
+            whackBannerCopy.textContent = "Final score: " + whackScore + (newBest ? " (New Best!)" : ".");
+          }
+          if (whackBanner) whackBanner.hidden = false;
+        }
+      }
+
+      function startWhackGame() {
+        stopWhackGame(false);
+        whackScore = 0;
+        whackTime = 30;
+        whackStreak = 0;
+        whackRunning = true;
+        if (whackScoreEl) whackScoreEl.textContent = "0";
+        if (whackTimeEl) whackTimeEl.textContent = "30s";
+        if (whackStreakEl) whackStreakEl.textContent = "0";
+        if (whackBanner) whackBanner.hidden = true;
+        if (whackStartBtn) whackStartBtn.textContent = "Restart";
+
+        spawnWhack();
+        whackCountdown = setInterval(function () {
+          whackTime -= 1;
+          if (whackTimeEl) whackTimeEl.textContent = Math.max(0, whackTime) + "s";
+          if (whackTime <= 0) {
+            stopWhackGame(true);
+          }
+        }, 1000);
+      }
+
+      if (whackStartBtn) whackStartBtn.addEventListener("click", startWhackGame);
+      if (whackPlayAgainBtn) whackPlayAgainBtn.addEventListener("click", startWhackGame);
+
+      /* ---------------------------------- */
+      /* Game 3: Catch the Stickers!        */
+      /* ---------------------------------- */
+      var catchArena = document.getElementById("catch-arena");
+      var catchItemsEl = document.getElementById("catch-items");
+      var catchBasket = document.getElementById("catch-basket");
+      var catchScoreEl = document.getElementById("catch-score");
+      var catchLivesEl = document.getElementById("catch-lives");
+      var catchBestEl = document.getElementById("catch-best");
+      var catchStartBtn = document.getElementById("catch-start");
+      var catchOverlay = document.getElementById("catch-overlay");
+      var catchOverlayTitle = document.getElementById("catch-overlay-title");
+      var catchOverlayCopy = document.getElementById("catch-overlay-copy");
+      var catchOverlayBtn = document.getElementById("catch-overlay-btn");
+
+      var catchScore = 0;
+      var catchLives = 3;
+      var catchBest = readBest("jake_catch_best", 0);
+      var catchRunning = false;
+      var catchRaf = null;
+      var catchLastTs = 0;
+      var catchSpawnAcc = 0;
+      var catchItems = [];
+      var basketX = 50; // percentage
+      var keys = { left: false, right: false };
+
+      if (catchBestEl) catchBestEl.textContent = String(catchBest);
+
+      function renderLives() {
+        if (!catchLivesEl) return;
+        var out = "";
+        for (var i = 0; i < 3; i++) {
+          out += i < catchLives ? "\u2665" : "\u2661";
+        }
+        catchLivesEl.textContent = out;
+      }
+
+      function renderBasket() {
+        if (catchBasket) {
+          catchBasket.style.left = basketX.toFixed(2) + "%";
+        }
+      }
+
+      function setBasketFromClientX(clientX) {
+        if (!catchArena) return;
+        var rect = catchArena.getBoundingClientRect();
+        if (!rect.width) return;
+        var pct = ((clientX - rect.left) / rect.width) * 100;
+        basketX = Math.max(10, Math.min(90, pct));
+        renderBasket();
+      }
+
+      if (catchArena) {
+        catchArena.addEventListener("pointermove", function (e) {
+          if (!catchRunning) return;
+          setBasketFromClientX(e.clientX);
+        });
+        catchArena.addEventListener("pointerdown", function (e) {
+          if (!catchRunning) return;
+          setBasketFromClientX(e.clientX);
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (!catchRunning) return;
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          keys.left = true;
+          e.preventDefault();
+        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          keys.right = true;
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener("keyup", function (e) {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          keys.left = false;
+        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          keys.right = false;
+        }
+      });
+
+      function spawnCatchItem() {
+        var roll = Math.random();
+        var kind = "normal";
+        var pick;
+
+        if (roll < 0.16) {
+          kind = "bonus";
+          pick = BONUS_STICKERS[Math.floor(Math.random() * BONUS_STICKERS.length)];
+        } else if (roll < 0.36) {
+          kind = "bad";
+          pick = CRYING_JAKE;
+        } else {
+          pick = STICKERS[Math.floor(Math.random() * STICKERS.length)];
+        }
+
+        var el = document.createElement("span");
+        el.className = "catch-drop" + (kind === "bonus" ? " is-bonus" : kind === "bad" ? " is-bad" : "");
+        var img = document.createElement("img");
+        img.src = pick.src;
+        img.alt = "";
+        img.draggable = false;
+        el.appendChild(img);
+        catchItemsEl.appendChild(el);
+
+        var xPct = 8 + Math.random() * 84;
+        var baseSpeed = 30 + Math.min(34, catchScore * 0.8);
+        catchItems.push({
+          el: el,
+          kind: kind,
+          x: xPct,
+          y: -12,
+          speed: baseSpeed + Math.random() * 14,
+          rot: (Math.random() - 0.5) * 20
+        });
+        el.style.left = xPct + "%";
+      }
+
+      function clearCatchItems() {
+        catchItems = [];
+        if (catchItemsEl) catchItemsEl.innerHTML = "";
+      }
+
+      function stopCatchGame(showOver) {
+        catchRunning = false;
+        keys.left = false;
+        keys.right = false;
+        if (catchRaf !== null) {
+          cancelAnimationFrame(catchRaf);
+          catchRaf = null;
+        }
+        clearCatchItems();
+        if (catchStartBtn) catchStartBtn.textContent = "Start Game";
+        if (catchOverlay) catchOverlay.hidden = false;
+
+        if (showOver) {
+          var newBest = catchScore > catchBest;
+          if (newBest) {
+            catchBest = catchScore;
+            writeBest("jake_catch_best", catchBest);
+            if (catchBestEl) catchBestEl.textContent = String(catchBest);
+          }
+          if (catchOverlayTitle) catchOverlayTitle.textContent = "Game Over!";
+          if (catchOverlayCopy) {
+            catchOverlayCopy.textContent =
+              "You caught " + catchScore + " pts" + (newBest ? " (New Best!)" : ".");
+          }
+          if (catchOverlayBtn) catchOverlayBtn.textContent = "Play Again";
+        } else {
+          if (catchOverlayTitle) catchOverlayTitle.textContent = "Ready to catch?";
+          if (catchOverlayCopy) catchOverlayCopy.textContent = "Slide left & right or use \u2190 / \u2192 keys.";
+          if (catchOverlayBtn) catchOverlayBtn.textContent = "Play";
+        }
+      }
+
+      function stepCatch(ts) {
+        if (!catchRunning) return;
+        if (!catchLastTs) catchLastTs = ts;
+        var dt = Math.min(0.05, (ts - catchLastTs) / 1000);
+        catchLastTs = ts;
+
+        if (keys.left) basketX -= 82 * dt;
+        if (keys.right) basketX += 82 * dt;
+        basketX = Math.max(10, Math.min(90, basketX));
+        renderBasket();
+
+        catchSpawnAcc += dt;
+        var spawnInterval = Math.max(0.42, 0.92 - Math.min(0.45, catchScore * 0.01));
+        if (catchSpawnAcc >= spawnInterval) {
+          catchSpawnAcc = 0;
+          spawnCatchItem();
+        }
+
+        var nextItems = [];
+        for (var i = 0; i < catchItems.length; i++) {
+          var it = catchItems[i];
+          it.y += it.speed * dt;
+          it.el.style.top = it.y.toFixed(2) + "%";
+          it.el.style.transform = "translate(-50%, 0) rotate(" + it.rot.toFixed(1) + "deg)";
+
+          var caught = it.y >= 77 && it.y <= 92 && Math.abs(it.x - basketX) <= 13;
+          if (caught) {
+            it.el.remove();
+            if (it.kind === "bonus") {
+              catchScore += 3;
+            } else if (it.kind === "bad") {
+              catchLives -= 1;
+              renderLives();
+              catchArena.classList.remove("is-ouch");
+              void catchArena.offsetWidth;
+              catchArena.classList.add("is-ouch");
+              if (catchLives <= 0) {
+                if (catchScoreEl) catchScoreEl.textContent = String(catchScore);
+                stopCatchGame(true);
+                return;
+              }
+            } else {
+              catchScore += 1;
+            }
+            if (catchScoreEl) catchScoreEl.textContent = String(catchScore);
+          } else if (it.y > 112) {
+            it.el.remove();
+          } else {
+            nextItems.push(it);
+          }
+        }
+        catchItems = nextItems;
+        catchRaf = requestAnimationFrame(stepCatch);
+      }
+
+      function startCatchGame() {
+        stopCatchGame(false);
+        catchScore = 0;
+        catchLives = 3;
+        basketX = 50;
+        catchLastTs = 0;
+        catchSpawnAcc = 0.7;
+        catchRunning = true;
+        renderLives();
+        renderBasket();
+        if (catchScoreEl) catchScoreEl.textContent = "0";
+        if (catchOverlay) catchOverlay.hidden = true;
+        if (catchStartBtn) catchStartBtn.textContent = "Restart";
+        if (catchArena) catchArena.focus();
+        catchRaf = requestAnimationFrame(stepCatch);
+      }
+
+      if (catchStartBtn) catchStartBtn.addEventListener("click", startCatchGame);
+      if (catchOverlayBtn) catchOverlayBtn.addEventListener("click", startCatchGame);
+
+      /* ---------------------------------- */
+      /* Game 4: Tug of War (A vs L)        */
+      /* ---------------------------------- */
+      var tugStartBtn = document.getElementById("tug-start");
+      var tugPlayAgainBtn = document.getElementById("tug-play-again");
+      var tugBlueWinsEl = document.getElementById("tug-blue-wins");
+      var tugRedWinsEl = document.getElementById("tug-red-wins");
+      var tugStatusEl = document.getElementById("tug-status");
+      var tugTimeEl = document.getElementById("tug-time");
+      var tugBar = document.getElementById("tug-bar");
+      var tugFillBlue = document.getElementById("tug-fill-blue");
+      var tugFillRed = document.getElementById("tug-fill-red");
+      var tugMarker = document.getElementById("tug-marker");
+      var tugTeamBlue = document.getElementById("tug-team-blue");
+      var tugTeamRed = document.getElementById("tug-team-red");
+      var tugBlueClicksEl = document.getElementById("tug-blue-clicks");
+      var tugRedClicksEl = document.getElementById("tug-red-clicks");
+      var tugBlueCpsEl = document.getElementById("tug-blue-cps");
+      var tugRedCpsEl = document.getElementById("tug-red-cps");
+      var tugBlueBtn = document.getElementById("tug-blue-btn");
+      var tugRedBtn = document.getElementById("tug-red-btn");
+      var tugVsEl = document.getElementById("tug-vs");
+      var tugBanner = document.getElementById("tug-banner");
+      var tugBannerTitle = document.getElementById("tug-banner-title");
+      var tugBannerCopy = document.getElementById("tug-banner-copy");
+
+      var TUG_STEP = 4; // percentage per tap (~13 unopposed taps to win)
+      var tugPos = 50; // 0 = Blue wins, 50 = center, 100 = Red wins
+      var tugState = "idle"; // "idle" | "countdown" | "playing" | "done"
+      var tugBlueClicks = 0;
+      var tugRedClicks = 0;
+      var tugBlueWins = readBest("jake_tug_blue_wins", 0);
+      var tugRedWins = readBest("jake_tug_red_wins", 0);
+      var tugStartTime = 0;
+      var tugElapsed = 0;
+      var tugCountdownTimer = null;
+      var tugClockTimer = null;
+
+      if (tugBlueWinsEl) tugBlueWinsEl.textContent = String(tugBlueWins);
+      if (tugRedWinsEl) tugRedWinsEl.textContent = String(tugRedWins);
+
+      function renderTugBar() {
+        var clamped = Math.max(0, Math.min(100, tugPos));
+        // Blue owns 0..clamped, Red owns clamped..100
+        if (tugFillBlue) tugFillBlue.style.width = clamped + "%";
+        if (tugFillRed) tugFillRed.style.width = (100 - clamped) + "%";
+        if (tugMarker) tugMarker.style.left = clamped + "%";
+        if (tugBar) tugBar.setAttribute("aria-valuenow", String(Math.round(clamped)));
+      }
+
+      function renderTugStats() {
+        var secs = Math.max(0.1, tugElapsed);
+        if (tugBlueClicksEl) tugBlueClicksEl.textContent = String(tugBlueClicks);
+        if (tugRedClicksEl) tugRedClicksEl.textContent = String(tugRedClicks);
+        if (tugBlueCpsEl) tugBlueCpsEl.textContent = (tugElapsed > 0 ? (tugBlueClicks / secs) : 0).toFixed(1) + " / sec";
+        if (tugRedCpsEl) tugRedCpsEl.textContent = (tugElapsed > 0 ? (tugRedClicks / secs) : 0).toFixed(1) + " / sec";
+        if (tugTimeEl) tugTimeEl.textContent = tugElapsed.toFixed(1) + "s";
+      }
+
+      function clearTugTimers() {
+        if (tugCountdownTimer !== null) {
+          clearInterval(tugCountdownTimer);
+          tugCountdownTimer = null;
+        }
+        if (tugClockTimer !== null) {
+          clearInterval(tugClockTimer);
+          tugClockTimer = null;
+        }
+      }
+
+      function pulseTeam(el) {
+        if (!el) return;
+        el.classList.remove("is-pulling");
+        void el.offsetWidth;
+        el.classList.add("is-pulling");
+      }
+
+      function finishTugMatch(winner) {
+        clearTugTimers();
+        tugState = "done";
+        tugElapsed = (performance.now() - tugStartTime) / 1000;
+        renderTugBar();
+        renderTugStats();
+
+        if (winner === "blue") {
+          tugBlueWins += 1;
+          writeBest("jake_tug_blue_wins", tugBlueWins);
+          if (tugBlueWinsEl) tugBlueWinsEl.textContent = String(tugBlueWins);
+          if (tugStatusEl) tugStatusEl.textContent = "Blue Wins!";
+          if (tugVsEl) tugVsEl.textContent = "BLUE!";
+          if (tugBannerTitle) tugBannerTitle.textContent = "Blue Team Wins! (A)";
+          if (tugBanner) tugBanner.className = "game-banner is-blue-win";
+          if (tugBannerCopy) {
+            tugBannerCopy.textContent =
+              tugBlueClicks + " taps vs " + tugRedClicks + " taps in " + tugElapsed.toFixed(1) + "s.";
+          }
+        } else {
+          tugRedWins += 1;
+          writeBest("jake_tug_red_wins", tugRedWins);
+          if (tugRedWinsEl) tugRedWinsEl.textContent = String(tugRedWins);
+          if (tugStatusEl) tugStatusEl.textContent = "Red Wins!";
+          if (tugVsEl) tugVsEl.textContent = "RED!";
+          if (tugBannerTitle) tugBannerTitle.textContent = "Red Team Wins! (L)";
+          if (tugBanner) tugBanner.className = "game-banner is-red-win";
+          if (tugBannerCopy) {
+            tugBannerCopy.textContent =
+              tugRedClicks + " taps vs " + tugBlueClicks + " taps in " + tugElapsed.toFixed(1) + "s.";
+          }
+        }
+
+        if (tugBanner) tugBanner.hidden = false;
+        if (tugStartBtn) tugStartBtn.textContent = "Rematch";
+      }
+
+      function tugPull(side) {
+        if (tugState !== "playing") return;
+        tugElapsed = (performance.now() - tugStartTime) / 1000;
+
+        if (side === "blue") {
+          tugBlueClicks += 1;
+          tugPos = Math.max(0, tugPos - TUG_STEP);
+          pulseTeam(tugTeamBlue);
+          if (tugPos <= 0) {
+            finishTugMatch("blue");
+            return;
+          }
+        } else {
+          tugRedClicks += 1;
+          tugPos = Math.min(100, tugPos + TUG_STEP);
+          pulseTeam(tugTeamRed);
+          if (tugPos >= 100) {
+            finishTugMatch("red");
+            return;
+          }
+        }
+
+        renderTugBar();
+        renderTugStats();
+      }
+
+      function stopTugGame(keepBanner) {
+        clearTugTimers();
+        tugState = "idle";
+        tugPos = 50;
+        tugBlueClicks = 0;
+        tugRedClicks = 0;
+        tugElapsed = 0;
+        renderTugBar();
+        renderTugStats();
+        if (tugStatusEl) tugStatusEl.textContent = "Ready";
+        if (tugVsEl) tugVsEl.textContent = "VS";
+        if (tugStartBtn) tugStartBtn.textContent = "Start Match";
+        if (!keepBanner && tugBanner) {
+          tugBanner.hidden = true;
+          tugBanner.className = "game-banner";
+        }
+      }
+
+      function startTugGame() {
+        stopTugGame(false);
+        tugState = "countdown";
+        var count = 3;
+        if (tugStatusEl) tugStatusEl.textContent = String(count);
+        if (tugVsEl) tugVsEl.textContent = String(count);
+        if (tugStartBtn) tugStartBtn.textContent = "Restart";
+
+        tugCountdownTimer = setInterval(function () {
+          count -= 1;
+          if (count > 0) {
+            if (tugStatusEl) tugStatusEl.textContent = String(count);
+            if (tugVsEl) tugVsEl.textContent = String(count);
+          } else {
+            clearInterval(tugCountdownTimer);
+            tugCountdownTimer = null;
+            tugState = "playing";
+            tugStartTime = performance.now();
+            if (tugStatusEl) tugStatusEl.textContent = "PULL!";
+            if (tugVsEl) tugVsEl.textContent = "PULL!";
+
+            tugClockTimer = setInterval(function () {
+              if (tugState !== "playing") return;
+              tugElapsed = (performance.now() - tugStartTime) / 1000;
+              renderTugStats();
+            }, 100);
+          }
+        }, 700);
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (tugState !== "playing" || e.repeat) return;
+        var k = e.key ? e.key.toLowerCase() : "";
+        if (k === "a") {
+          e.preventDefault();
+          tugPull("blue");
+        } else if (k === "l") {
+          e.preventDefault();
+          tugPull("red");
+        }
+      });
+
+      if (tugBlueBtn) tugBlueBtn.addEventListener("click", function () { tugPull("blue"); });
+      if (tugRedBtn) tugRedBtn.addEventListener("click", function () { tugPull("red"); });
+      if (tugStartBtn) tugStartBtn.addEventListener("click", startTugGame);
+      if (tugPlayAgainBtn) tugPlayAgainBtn.addEventListener("click", startTugGame);
+      renderTugBar();
+    })();
+  </script>
+</body>
+</html>
