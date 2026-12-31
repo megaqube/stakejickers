@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=37" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -39,7 +39,7 @@
       </div>
       <h1 class="title">Jake Games</h1>
       <p class="tagline catalog-tagline">
-        Take a sticker break and play five Jake-themed mini games featuring your favorite characters!
+        Take a sticker break and play six Jake-themed mini games featuring your favorite characters!
       </p>
 
       <div class="filter-bar game-tabs" role="tablist" aria-label="Choose a mini game">
@@ -48,6 +48,7 @@
         <button type="button" class="filter-pill" role="tab" id="tab-catch" data-game="catch" aria-selected="false" aria-controls="game-catch">Catch the Stickers</button>
         <button type="button" class="filter-pill" role="tab" id="tab-tug" data-game="tug" aria-selected="false" aria-controls="game-tug">Click War</button>
         <button type="button" class="filter-pill" role="tab" id="tab-run" data-game="run" aria-selected="false" aria-controls="game-run">Jake Run</button>
+        <button type="button" class="filter-pill" role="tab" id="tab-escape" data-game="escape" aria-selected="false" aria-controls="game-escape">Escape</button>
       </div>
     </header>
 
@@ -245,6 +246,105 @@
       </div>
     </section>
 
+    <!-- Game 6: Escape -->
+    <section class="game-panel" id="game-escape" role="tabpanel" aria-labelledby="tab-escape" hidden>
+      <div class="game-panel-head">
+        <div>
+          <h2 class="game-title">Escape</h2>
+          <p class="game-subtitle">Pick a door (or press <strong>1</strong>, <strong>2</strong>, <strong>3</strong>). Collect <strong>bread</strong> for second chances when a Jake quizzes you!</p>
+        </div>
+        <button type="button" class="game-btn" id="esc-restart">Restart</button>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat-pill"><span>Room</span><strong id="esc-room">1</strong></div>
+        <div class="stat-pill is-bread-stat"><span>Bread</span><strong id="esc-bread">0</strong></div>
+        <div class="stat-pill"><span>Answered</span><strong id="esc-answered">0</strong></div>
+        <div class="stat-pill is-best"><span>Best Room</span><strong id="esc-best">1</strong></div>
+      </div>
+
+      <div class="escape-stage" id="esc-stage" aria-live="polite">
+        <!-- First-person camera scene (moves with walking head-bob during fade) -->
+        <div class="esc-scene" id="esc-scene">
+          <div class="esc-wall-left" aria-hidden="true"></div>
+          <div class="esc-wall-right" aria-hidden="true"></div>
+          <div class="esc-ceiling" aria-hidden="true"></div>
+          <div class="esc-floor" aria-hidden="true"></div>
+
+          <!-- Three doors -->
+          <div class="esc-doors" id="esc-doors">
+            <button type="button" class="esc-door is-left" data-door="0" aria-label="Open Door 1">
+              <span class="esc-door-frame">
+                <span class="esc-door-panel"></span>
+                <span class="esc-door-knob"></span>
+              </span>
+            </button>
+            <button type="button" class="esc-door is-center" data-door="1" aria-label="Open Door 2">
+              <span class="esc-door-frame">
+                <span class="esc-door-panel"></span>
+                <span class="esc-door-knob"></span>
+              </span>
+            </button>
+            <button type="button" class="esc-door is-right" data-door="2" aria-label="Open Door 3">
+              <span class="esc-door-frame">
+                <span class="esc-door-panel"></span>
+                <span class="esc-door-knob"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle radial perspective blur (sharper center, softer edges) -->
+        <div class="esc-lens-blur" aria-hidden="true"></div>
+
+        <!-- Room story caption -->
+        <div class="esc-narration">
+          <span class="esc-room-tag" id="esc-room-tag">Room 1</span>
+          <p class="esc-narration-text" id="esc-narration-text">Three doors stand ahead. Choose one to move deeper.</p>
+        </div>
+
+        <!-- Encounter: Bread on pedestal -->
+        <div class="esc-bread-spot" id="esc-bread-spot" hidden>
+          <div class="esc-bread-icon" aria-hidden="true">
+            <svg viewBox="0 0 88 58" width="76" height="50">
+              <path d="M10 48 Q4 22 18 14 Q44 0 70 14 Q84 22 78 48 Q44 55 10 48 Z" fill="#c97a2d" stroke="#171717" stroke-width="4" stroke-linejoin="round" />
+              <path d="M21 19 Q44 9 67 18" fill="none" stroke="rgba(255,240,200,0.75)" stroke-width="4" stroke-linecap="round" />
+              <path d="M26 24 L33 38 M42 21 L49 36 M58 24 L64 38" fill="none" stroke="#f7d49c" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <button type="button" class="esc-collect-btn" id="esc-collect-btn">Collect Bread (+1)</button>
+        </div>
+
+        <!-- Encounter: Retro RPG dialogue box with portrait on the left -->
+        <div class="esc-encounter" id="esc-encounter" hidden>
+          <img src="assets/jake-logo.png" alt="" class="esc-jake-img" id="esc-jake-img" draggable="false" />
+          <div class="esc-dialog-box">
+            <div class="esc-speaker" id="esc-speaker">Jake</div>
+            <div class="esc-bubble" id="esc-bubble">Wait a second!</div>
+            <div class="esc-choices" id="esc-choices">
+              <button type="button" class="esc-choice-btn" id="esc-choice-0"></button>
+              <button type="button" class="esc-choice-btn" id="esc-choice-1"></button>
+            </div>
+            <span class="esc-dialog-caret" aria-hidden="true">&#9660;</span>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="catch-overlay esc-gameover" id="esc-gameover" hidden>
+          <p class="catch-overlay-title">Game Over!</p>
+          <p class="catch-overlay-copy" id="esc-gameover-copy">The doors slammed shut behind you.</p>
+          <button type="button" class="game-btn" id="esc-try-again">Try Again</button>
+        </div>
+
+        <!-- 2-second fade-to-black transition overlay -->
+        <div class="esc-fade" id="esc-fade" aria-hidden="true"></div>
+      </div>
+
+      <div class="esc-log" id="esc-log" aria-live="polite">
+        <span id="esc-log-text">Tip: Save bread loaves &mdash; if you answer a Jake wrong, bread buys you another chance!</span>
+      </div>
+    </section>
+
     <footer class="footer">
       <p>&copy; <span id="year">2026</span> Jake Stickers &middot; jakestickers.com</p>
     </footer>
@@ -318,7 +418,8 @@
         whack: document.getElementById("game-whack"),
         catch: document.getElementById("game-catch"),
         tug: document.getElementById("game-tug"),
-        run: document.getElementById("game-run")
+        run: document.getElementById("game-run"),
+        escape: document.getElementById("game-escape")
       };
       var activeGame = "memory";
 
@@ -1668,6 +1769,336 @@
       if (runStartBtn) runStartBtn.addEventListener("click", startRunGame);
       if (runOverlayBtn) runOverlayBtn.addEventListener("click", startRunGame);
       drawRunFrame();
+
+      /* ---------------------------------- */
+      /* Game 6: Escape (3 Doors Story)     */
+      /* ---------------------------------- */
+      var escStage = document.getElementById("esc-stage");
+      var escScene = document.getElementById("esc-scene");
+      var escRoomEl = document.getElementById("esc-room");
+      var escBreadEl = document.getElementById("esc-bread");
+      var escAnsweredEl = document.getElementById("esc-answered");
+      var escBestEl = document.getElementById("esc-best");
+      var escRoomTag = document.getElementById("esc-room-tag");
+      var escNarration = document.getElementById("esc-narration-text");
+      var escDoorsWrap = document.getElementById("esc-doors");
+      var escDoorBtns = escDoorsWrap ? escDoorsWrap.querySelectorAll(".esc-door") : [];
+      var escBreadSpot = document.getElementById("esc-bread-spot");
+      var escCollectBtn = document.getElementById("esc-collect-btn");
+      var escEncounter = document.getElementById("esc-encounter");
+      var escSpeaker = document.getElementById("esc-speaker");
+      var escBubble = document.getElementById("esc-bubble");
+      var escJakeImg = document.getElementById("esc-jake-img");
+      var escChoice0 = document.getElementById("esc-choice-0");
+      var escChoice1 = document.getElementById("esc-choice-1");
+      var escGameover = document.getElementById("esc-gameover");
+      var escGameoverCopy = document.getElementById("esc-gameover-copy");
+      var escFade = document.getElementById("esc-fade");
+      var escFadeTimers = [];
+      var escRestartBtn = document.getElementById("esc-restart");
+      var escTryAgainBtn = document.getElementById("esc-try-again");
+      var escLog = document.getElementById("esc-log");
+      var escLogText = document.getElementById("esc-log-text");
+
+      var ESC_LINES = [
+        "Three doors stand ahead. Choose one to move deeper.",
+        "The floorboards creak. Another hallway of three doors awaits.",
+        "You hear faint sticker peeling echoing beyond the walls...",
+        "The ceiling light flickers twice. Pick your next door.",
+        "A cool draft slips under the center crack. Which way?",
+        "Everything smells faintly of fresh vinyl and warm toast."
+      ];
+
+      var ESC_QUESTIONS = [
+        { char: "Classic Jake", src: "assets/jake-logo.png", q: "What finish is the Classic Jake sticker?", a: "Matte & waterproof", b: "Fuzzy velvet", correct: 0 },
+        { char: "Dino Jake", src: "assets/dino-jake.png", q: "RAWR! What rarity is Dino Jake?", a: "Rare", b: "Common", correct: 0 },
+        { char: "Princess Jake", src: "assets/princess-jake.png", q: "What sits on Princess Jake's head?", a: "A shiny gold crown", b: "A traffic cone", correct: 0 },
+        { char: "Football Jake", src: "assets/football-jake.png", q: "How many points is a touchdown?", a: "6 points", b: "12 points", correct: 0 },
+        { char: "Bald Jake", src: "assets/bald-jake.png", q: "Be honest: is my head shiny today?", a: "Freshly polished!", b: "Very hairy", correct: 0 },
+        { char: "Shark Jake", src: "assets/shark-jake.png", q: "Which ocean critter am I dressed as?", a: "A shark", b: "A toaster", correct: 0 },
+        { char: "Cat Jake", src: "assets/cat-jake.png", q: "What sound does Cat Jake make?", a: "Meow!", b: "Honk honk", correct: 0 },
+        { char: "Cowboy Jake", src: "assets/cowboy-jake.png", q: "What's in Cowboy Jake's hand?", a: "A lasso", b: "A spatula", correct: 0 },
+        { char: "Spider Jake", src: "assets/spider-jake.png", q: "How many legs does a real spider have?", a: "8 legs", b: "3 legs", correct: 0 },
+        { char: "Taco Jake", src: "assets/taco-jake.png", q: "What wraps around Taco Jake?", a: "A crunchy taco shell", b: "A sleeping bag", correct: 0 },
+        { char: "Boba Jake", src: "assets/boba-jake.png", q: "What's at the bottom of a boba cup?", a: "Chewy tapioca pearls", b: "Tiny pebbles", correct: 0 },
+        { char: "Dog Jake", src: "assets/dog-jake.png", q: "Who is the goodest boy in the hallway?", a: "Dog Jake!", b: "A cardboard box", correct: 0 },
+        { char: "Miku Cosplay", src: "assets/miku-cosplay.png", q: "What color are Miku Cosplay's twintails?", a: "Bright teal", b: "Mustard yellow", correct: 0 },
+        { char: "Golden Freddy Jake", src: "assets/golden-freddy-jake.png", q: "Har har harhar har... what goes next?", a: "Har, harhar har har", b: "Quack quack quack", correct: 0 },
+        { char: "Hat Jake", src: "assets/hat-jake.png", q: "What rarity is Hat Jake?", a: "Common", b: "Mythical", correct: 0 },
+        { char: "Festive Hamster", src: "assets/hamster.png", q: "What holiday hat is the hamster wearing?", a: "A Santa hat", b: "A diving helmet", correct: 0 },
+        { char: "Classic Jake", src: "assets/jake-logo.png", q: "How much is the 5-sticker Jake Starter Pack?", a: "$2.00", b: "$50.00", correct: 0 },
+        { char: "Festive Hamster", src: "assets/hamster.png", q: "How many stickers are in the Christmas Pack?", a: "10 stickers", b: "2 stickers", correct: 0 },
+        { char: "Bald Crying Jake", src: "assets/bald-crying-jake.png", q: "Quick! What keeps you safe from a wrong answer?", a: "A loaf of bread", b: "A wet sock", correct: 0 }
+      ];
+
+      var escRoom = 1;
+      var escBread = 0;
+      var escAnswered = 0;
+      var escBest = readBest("jake_escape_best", 1);
+      var escMode = "doors"; // "doors" | "bread" | "quiz" | "gameover" | "transition"
+      var escCurrentQ = null;
+      var escChoicesOrder = [0, 1];
+      var escUsedQ = [];
+
+      function updateEscUI() {
+        if (escRoomEl) escRoomEl.textContent = String(escRoom);
+        if (escBreadEl) escBreadEl.textContent = String(escBread);
+        if (escAnsweredEl) escAnsweredEl.textContent = String(escAnswered);
+        if (escBestEl) escBestEl.textContent = String(escBest);
+        if (escRoomTag) escRoomTag.textContent = "Room " + escRoom;
+      }
+
+      function setEscLog(msg, tone) {
+        if (!escLogText || !escLog) return;
+        escLogText.textContent = msg;
+        escLog.className = "esc-log" + (tone ? " " + tone : "");
+      }
+
+      function pickQuestion() {
+        if (escUsedQ.length >= ESC_QUESTIONS.length) escUsedQ = [];
+        var available = [];
+        for (var i = 0; i < ESC_QUESTIONS.length; i++) {
+          if (escUsedQ.indexOf(i) === -1) available.push(i);
+        }
+        var idx = available[Math.floor(Math.random() * available.length)];
+        escUsedQ.push(idx);
+        return ESC_QUESTIONS[idx];
+      }
+
+      var ESC_ROOM_TIERS = [
+        { minRoom: 1,  bg: "assets/escape-room.jpg",    blur: "0.2px" },
+        { minRoom: 3,  bg: "assets/escape-room-t1.jpg", blur: "0.6px" },
+        { minRoom: 6,  bg: "assets/escape-room-t2.jpg", blur: "1.0px" },
+        { minRoom: 9,  bg: "assets/escape-room-t3.jpg", blur: "1.4px" },
+        { minRoom: 13, bg: "assets/escape-room-t4.jpg", blur: "1.9px" }
+      ];
+      // Preload all room tiers so transitions behind the black screen never flicker
+      ESC_ROOM_TIERS.forEach(function (t) {
+        var preload = new Image();
+        preload.src = t.bg;
+      });
+
+      function updateEscRoomDecay() {
+        var tier = ESC_ROOM_TIERS[0];
+        for (var i = 0; i < ESC_ROOM_TIERS.length; i++) {
+          if (escRoom >= ESC_ROOM_TIERS[i].minRoom) tier = ESC_ROOM_TIERS[i];
+        }
+        if (escScene) {
+          escScene.style.backgroundImage = 'url("' + tier.bg + '")';
+        }
+        if (escStage) {
+          escStage.style.setProperty("--esc-blur", tier.blur);
+        }
+      }
+
+      function enterEscapeRoom() {
+        if (escRoom > escBest) {
+          escBest = escRoom;
+          writeBest("jake_escape_best", escBest);
+        }
+        updateEscUI();
+        updateEscRoomDecay();
+
+        if (escBreadSpot) escBreadSpot.hidden = true;
+        if (escEncounter) escEncounter.hidden = true;
+        if (escStage) escStage.classList.remove("has-encounter");
+        if (escGameover) escGameover.hidden = true;
+        if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
+        escDoorBtns.forEach(function (b) { b.disabled = false; b.classList.remove("is-opening"); });
+
+        if (escRoom === 1) {
+          escMode = "doors";
+          if (escNarration) escNarration.textContent = ESC_LINES[0];
+          return;
+        }
+
+        var roll = Math.random();
+        if (roll < 0.12) {
+          // Bread encounter room
+          escMode = "bread";
+          if (escNarration) escNarration.textContent = "A warm loaf of bread glows in the center of the room!";
+          if (escBreadSpot) escBreadSpot.hidden = false;
+          if (escCollectBtn) {
+            escCollectBtn.disabled = false;
+            escCollectBtn.textContent = "Collect Bread (+1)";
+          }
+          setEscLog("Grab the bread before choosing your next door!", "is-bread");
+        } else if (roll < 0.34) {
+          // Jake quiz encounter
+          escMode = "quiz";
+          escCurrentQ = pickQuestion();
+          escChoicesOrder = Math.random() < 0.5 ? [0, 1] : [1, 0];
+          if (escNarration) escNarration.textContent = escCurrentQ.char + " steps into the room and blocks the doors!";
+          if (escJakeImg) {
+            escJakeImg.src = escCurrentQ.src;
+            escJakeImg.alt = escCurrentQ.char;
+          }
+          if (escSpeaker) escSpeaker.textContent = escCurrentQ.char;
+          if (escBubble) escBubble.textContent = escCurrentQ.q;
+          var btns = [escChoice0, escChoice1];
+          btns.forEach(function (btn, i) {
+            if (!btn) return;
+            var optIndex = escChoicesOrder[i];
+            btn.textContent = optIndex === 0 ? escCurrentQ.a : escCurrentQ.b;
+            btn.disabled = false;
+            btn.className = "esc-choice-btn";
+          });
+          if (escDoorsWrap) escDoorsWrap.classList.add("is-dim");
+          if (escStage) escStage.classList.add("has-encounter");
+          if (escEncounter) escEncounter.hidden = false;
+          setEscLog("Answer right to unlock the next three doors...", "");
+        } else {
+          // Quiet hallway room
+          escMode = "doors";
+          var line = ESC_LINES[Math.floor(Math.random() * ESC_LINES.length)];
+          if (escNarration) escNarration.textContent = line;
+          setEscLog("Choose Door 1, 2, or 3 to keep going.", "");
+        }
+      }
+
+      function clearEscFadeTimers() {
+        while (escFadeTimers.length) {
+          clearTimeout(escFadeTimers.pop());
+        }
+        if (escFade) escFade.classList.remove("is-active");
+        if (escScene) escScene.classList.remove("is-walking");
+      }
+
+      function handleEscapeDoor(doorBtn) {
+        if (escMode !== "doors" && escMode !== "bread") return;
+        clearEscFadeTimers();
+        escMode = "transition";
+        doorBtn.classList.add("is-opening");
+        escDoorBtns.forEach(function (b) { b.disabled = true; });
+        if (escBreadSpot) escBreadSpot.hidden = true;
+        if (escScene) {
+          void escScene.offsetWidth;
+          escScene.classList.add("is-walking");
+        }
+        if (escFade) {
+          void escFade.offsetWidth;
+          escFade.classList.add("is-active");
+        }
+        // Swap to the next room halfway through while completely black (1s of 2s total)
+        escFadeTimers.push(setTimeout(function () {
+          escRoom += 1;
+          enterEscapeRoom();
+        }, 1000));
+        escFadeTimers.push(setTimeout(function () {
+          if (escFade) escFade.classList.remove("is-active");
+          if (escScene) escScene.classList.remove("is-walking");
+        }, 2000));
+      }
+
+      function handleEscapeAnswer(slot) {
+        if (escMode !== "quiz" || !escCurrentQ) return;
+        var optIndex = escChoicesOrder[slot];
+        var clickedBtn = slot === 0 ? escChoice0 : escChoice1;
+
+        if (optIndex === escCurrentQ.correct) {
+          escAnswered += 1;
+          updateEscUI();
+          if (clickedBtn) clickedBtn.classList.add("is-correct");
+          if (escBubble) escBubble.textContent = "Nice! Go right ahead!";
+          if (escChoice0) escChoice0.disabled = true;
+          if (escChoice1) escChoice1.disabled = true;
+          setEscLog(escCurrentQ.char + " steps aside. Pick one of the three doors!", "is-good");
+
+          setTimeout(function () {
+            if (escEncounter) escEncounter.hidden = true;
+            if (escStage) escStage.classList.remove("has-encounter");
+            if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
+            if (escNarration) escNarration.textContent = "The path clears. Pick your next door!";
+            escMode = "doors";
+          }, 700);
+        } else {
+          if (escBread > 0) {
+            // Bread saves the player!
+            escBread -= 1;
+            updateEscUI();
+            if (clickedBtn) {
+              clickedBtn.classList.add("is-wrong");
+              clickedBtn.disabled = true;
+            }
+            if (escBubble) escBubble.textContent = "Ooh, bread! Okay, try again!";
+            if (escStage) {
+              escStage.classList.remove("is-saved");
+              void escStage.offsetWidth;
+              escStage.classList.add("is-saved");
+            }
+            setEscLog("Bread saved you! (-1 Bread) Pick the other answer for another chance!", "is-bread");
+          } else {
+            // Game Over!
+            escMode = "gameover";
+            if (clickedBtn) clickedBtn.classList.add("is-wrong");
+            if (escChoice0) escChoice0.disabled = true;
+            if (escChoice1) escChoice1.disabled = true;
+            if (escBubble) escBubble.textContent = "Nope! Locked out!";
+            if (escStage) {
+              escStage.classList.remove("is-ouch");
+              void escStage.offsetWidth;
+              escStage.classList.add("is-ouch");
+            }
+            setEscLog("Wrong answer with no bread left. Game over!", "is-bad");
+
+            setTimeout(function () {
+              if (escGameoverCopy) {
+                escGameoverCopy.textContent =
+                  "Reached Room " + escRoom + " · Answered " + escAnswered + " · Best Room: " + escBest;
+              }
+              if (escGameover) escGameover.hidden = false;
+            }, 650);
+          }
+        }
+      }
+
+      function resetEscape() {
+        clearEscFadeTimers();
+        escRoom = 1;
+        escBread = 0;
+        escAnswered = 0;
+        escUsedQ = [];
+        escCurrentQ = null;
+        if (escStage) escStage.classList.remove("is-step", "is-saved", "is-ouch");
+        setEscLog("Tip: Save bread loaves — if you answer a Jake wrong, bread buys you another chance!", "");
+        enterEscapeRoom();
+      }
+
+      escDoorBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () { handleEscapeDoor(btn); });
+      });
+
+      if (escCollectBtn) {
+        escCollectBtn.addEventListener("click", function () {
+          if (escMode !== "bread") return;
+          escBread += 1;
+          updateEscUI();
+          escCollectBtn.disabled = true;
+          escCollectBtn.textContent = "Collected!";
+          if (escNarration) escNarration.textContent = "Warm bread tucked away! Now choose a door.";
+          setEscLog("You collected +1 loaf of bread! Pick Door 1, 2, or 3.", "is-bread");
+          escMode = "doors";
+          setTimeout(function () {
+            if (escBreadSpot && escMode === "doors") escBreadSpot.hidden = true;
+          }, 550);
+        });
+      }
+
+      if (escChoice0) escChoice0.addEventListener("click", function () { handleEscapeAnswer(0); });
+      if (escChoice1) escChoice1.addEventListener("click", function () { handleEscapeAnswer(1); });
+      if (escRestartBtn) escRestartBtn.addEventListener("click", resetEscape);
+      if (escTryAgainBtn) escTryAgainBtn.addEventListener("click", resetEscape);
+
+      document.addEventListener("keydown", function (e) {
+        if (activeGame !== "escape") return;
+        if (escMode !== "doors" && escMode !== "bread") return;
+        if (e.key === "1" || e.key === "2" || e.key === "3") {
+          var idx = parseInt(e.key, 10) - 1;
+          if (escDoorBtns[idx]) handleEscapeDoor(escDoorBtns[idx]);
+        }
+      });
+
+      enterEscapeRoom();
     })();
   </script>
 </body>
