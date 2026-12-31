@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -46,7 +46,7 @@
         <button type="button" class="filter-pill is-active" role="tab" id="tab-memory" data-game="memory" aria-selected="true" aria-controls="game-memory">Memory Match</button>
         <button type="button" class="filter-pill" role="tab" id="tab-whack" data-game="whack" aria-selected="false" aria-controls="game-whack">Whack-a-Jake</button>
         <button type="button" class="filter-pill" role="tab" id="tab-catch" data-game="catch" aria-selected="false" aria-controls="game-catch">Catch the Stickers</button>
-        <button type="button" class="filter-pill" role="tab" id="tab-tug" data-game="tug" aria-selected="false" aria-controls="game-tug">Tug of War</button>
+        <button type="button" class="filter-pill" role="tab" id="tab-tug" data-game="tug" aria-selected="false" aria-controls="game-tug">Click War</button>
       </div>
     </header>
 
@@ -131,12 +131,12 @@
       </div>
     </section>
 
-    <!-- Game 4: Tug of War -->
+    <!-- Game 4: Click War -->
     <section class="game-panel" id="game-tug" role="tabpanel" aria-labelledby="tab-tug" hidden>
       <div class="game-panel-head">
         <div>
-          <h2 class="game-title">Tug of War!</h2>
-          <p class="game-subtitle">2-player click-speed showdown! <strong>Blue</strong> taps the <strong>A</strong> key &middot; <strong>Red</strong> taps the <strong>L</strong> key.</p>
+          <h2 class="game-title">Click War!</h2>
+          <p class="game-subtitle">2-player click-speed showdown! Push to turn the whole bar your color. <strong>Blue</strong> taps <strong>A</strong> &rarr; &middot; <strong>Red</strong> taps &larr; <strong>L</strong>.</p>
         </div>
         <button type="button" class="game-btn" id="tug-start">Start Match</button>
       </div>
@@ -150,11 +150,11 @@
 
       <div class="tug-arena">
         <div class="tug-bar-labels" aria-hidden="true">
-          <span class="tug-side-label is-blue">BLUE (A)</span>
-          <span class="tug-side-label is-red">RED (L)</span>
+          <span class="tug-side-label is-blue">BLUE (A) &rarr;</span>
+          <span class="tug-side-label is-red">&larr; RED (L)</span>
         </div>
 
-        <div class="tug-bar" id="tug-bar" role="progressbar" aria-label="Tug of war position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="tug-bar" id="tug-bar" role="progressbar" aria-label="Click War progress bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
           <div class="tug-fill-blue" id="tug-fill-blue"></div>
           <div class="tug-fill-red" id="tug-fill-red"></div>
           <span class="tug-tick" style="left: 25%;" aria-hidden="true"></span>
@@ -172,7 +172,7 @@
             </div>
             <button type="button" class="tug-key-btn is-blue" id="tug-blue-btn">
               <kbd>A</kbd>
-              <span>PULL BLUE</span>
+              <span>PUSH BLUE &rarr;</span>
             </button>
           </div>
 
@@ -186,7 +186,7 @@
             </div>
             <button type="button" class="tug-key-btn is-red" id="tug-red-btn">
               <kbd>L</kbd>
-              <span>PULL RED</span>
+              <span>&larr; PUSH RED</span>
             </button>
           </div>
         </div>
@@ -875,8 +875,8 @@
       var tugBannerTitle = document.getElementById("tug-banner-title");
       var tugBannerCopy = document.getElementById("tug-banner-copy");
 
-      var TUG_STEP = 4; // percentage per tap (~13 unopposed taps to win)
-      var tugPos = 50; // 0 = Blue wins, 50 = center, 100 = Red wins
+      var TUG_STEP = 4; // percentage per tap (~13 unopposed taps to fill the bar)
+      var tugPos = 50; // 100 = Blue takes over (wins), 50 = center, 0 = Red takes over (wins)
       var tugState = "idle"; // "idle" | "countdown" | "playing" | "done"
       var tugBlueClicks = 0;
       var tugRedClicks = 0;
@@ -892,9 +892,15 @@
 
       function renderTugBar() {
         var clamped = Math.max(0, Math.min(100, tugPos));
-        // Blue owns 0..clamped, Red owns clamped..100
-        if (tugFillBlue) tugFillBlue.style.width = clamped + "%";
-        if (tugFillRed) tugFillRed.style.width = (100 - clamped) + "%";
+        // Blue pushes rightward (fills 0..clamped), Red pushes leftward (fills clamped..100)
+        if (tugFillBlue) {
+          tugFillBlue.style.width = clamped + "%";
+          tugFillBlue.style.borderRadius = clamped >= 100 ? "999px" : "999px 0 0 999px";
+        }
+        if (tugFillRed) {
+          tugFillRed.style.width = (100 - clamped) + "%";
+          tugFillRed.style.borderRadius = clamped <= 0 ? "999px" : "0 999px 999px 0";
+        }
         if (tugMarker) tugMarker.style.left = clamped + "%";
         if (tugBar) tugBar.setAttribute("aria-valuenow", String(Math.round(clamped)));
       }
@@ -969,17 +975,17 @@
 
         if (side === "blue") {
           tugBlueClicks += 1;
-          tugPos = Math.max(0, tugPos - TUG_STEP);
+          tugPos = Math.min(100, tugPos + TUG_STEP);
           pulseTeam(tugTeamBlue);
-          if (tugPos <= 0) {
+          if (tugPos >= 100) {
             finishTugMatch("blue");
             return;
           }
         } else {
           tugRedClicks += 1;
-          tugPos = Math.min(100, tugPos + TUG_STEP);
+          tugPos = Math.max(0, tugPos - TUG_STEP);
           pulseTeam(tugTeamRed);
-          if (tugPos >= 100) {
+          if (tugPos <= 0) {
             finishTugMatch("red");
             return;
           }
@@ -1025,8 +1031,8 @@
             tugCountdownTimer = null;
             tugState = "playing";
             tugStartTime = performance.now();
-            if (tugStatusEl) tugStatusEl.textContent = "PULL!";
-            if (tugVsEl) tugVsEl.textContent = "PULL!";
+            if (tugStatusEl) tugStatusEl.textContent = "PUSH!";
+            if (tugVsEl) tugVsEl.textContent = "PUSH!";
 
             tugClockTimer = setInterval(function () {
               if (tugState !== "playing") return;

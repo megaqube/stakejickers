@@ -2526,11 +2526,11 @@ body {
 }
 
 .tug-team.is-blue.is-pulling {
-  animation: tug-bump-left 0.14s ease-out;
+  animation: tug-bump-right 0.14s ease-out;
 }
 
 .tug-team.is-red.is-pulling {
-  animation: tug-bump-right 0.14s ease-out;
+  animation: tug-bump-left 0.14s ease-out;
 }
 
 @keyframes tug-bump-left {
