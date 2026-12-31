@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -39,7 +39,7 @@
       </div>
       <h1 class="title">Jake Games</h1>
       <p class="tagline catalog-tagline">
-        Take a sticker break and play four Jake-themed mini games featuring your favorite characters!
+        Take a sticker break and play five Jake-themed mini games featuring your favorite characters!
       </p>
 
       <div class="filter-bar game-tabs" role="tablist" aria-label="Choose a mini game">
@@ -47,6 +47,7 @@
         <button type="button" class="filter-pill" role="tab" id="tab-whack" data-game="whack" aria-selected="false" aria-controls="game-whack">Whack-a-Jake</button>
         <button type="button" class="filter-pill" role="tab" id="tab-catch" data-game="catch" aria-selected="false" aria-controls="game-catch">Catch the Stickers</button>
         <button type="button" class="filter-pill" role="tab" id="tab-tug" data-game="tug" aria-selected="false" aria-controls="game-tug">Click War</button>
+        <button type="button" class="filter-pill" role="tab" id="tab-run" data-game="run" aria-selected="false" aria-controls="game-run">Jake Run</button>
       </div>
     </header>
 
@@ -199,6 +200,51 @@
       </div>
     </section>
 
+    <!-- Game 5: Jake Run -->
+    <section class="game-panel" id="game-run" role="tabpanel" aria-labelledby="tab-run" hidden>
+      <div class="game-panel-head">
+        <div>
+          <h2 class="game-title">Jake Run!</h2>
+          <p class="game-subtitle">Choose your sticker runner! Press <strong>Space</strong> / <strong>&uarr;</strong> to jump stickers, <strong>&darr;</strong> to duck flying stickers, grab the <strong>loaf of bread</strong> (+50)!</p>
+        </div>
+        <button type="button" class="game-btn" id="run-start">Start Game</button>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat-pill"><span>Score</span><strong id="run-score">00000</strong></div>
+        <div class="stat-pill"><span>Speed</span><strong id="run-speed">1.0&times;</strong></div>
+        <div class="stat-pill is-best"><span>Best</span><strong id="run-best">00000</strong></div>
+      </div>
+
+      <div class="run-char-picker" id="run-char-picker">
+        <div class="run-char-head">
+          <span>Choose your runner</span>
+          <strong id="run-char-name">Classic Jake</strong>
+        </div>
+        <div class="run-char-bar" id="run-char-bar" role="group" aria-label="Choose a character to run as"></div>
+      </div>
+
+      <div class="runner-arena" id="run-arena" tabindex="0" aria-label="Jake Run game area">
+        <canvas id="run-canvas" width="720" height="260"></canvas>
+        <div class="catch-overlay" id="run-overlay">
+          <p class="catch-overlay-title" id="run-overlay-title">Ready to run?</p>
+          <p class="catch-overlay-copy" id="run-overlay-copy">Tap the track or press Space / &uarr; to jump!</p>
+          <button type="button" class="game-btn" id="run-overlay-btn">Play</button>
+        </div>
+      </div>
+
+      <div class="runner-controls" aria-label="Touch controls">
+        <button type="button" class="runner-ctrl-btn" id="run-duck-btn">
+          <kbd>&darr;</kbd>
+          <span>DUCK</span>
+        </button>
+        <button type="button" class="runner-ctrl-btn is-jump" id="run-jump-btn">
+          <kbd>Space</kbd>
+          <span>JUMP</span>
+        </button>
+      </div>
+    </section>
+
     <footer class="footer">
       <p>&copy; <span id="year">2026</span> Jake Stickers &middot; jakestickers.com</p>
     </footer>
@@ -271,13 +317,18 @@
         memory: document.getElementById("game-memory"),
         whack: document.getElementById("game-whack"),
         catch: document.getElementById("game-catch"),
-        tug: document.getElementById("game-tug")
+        tug: document.getElementById("game-tug"),
+        run: document.getElementById("game-run")
       };
+      var activeGame = "memory";
 
       function switchGame(name) {
+        activeGame = name;
         if (name !== "whack") stopWhackGame(false);
         if (name !== "catch") stopCatchGame(false);
         if (name !== "tug") stopTugGame(false);
+        if (name !== "run") stopRunGame(false);
+        if (name === "run") drawRunFrame();
 
         tabButtons.forEach(function (btn) {
           var active = btn.getAttribute("data-game") === name;
@@ -1060,6 +1111,563 @@
       if (tugStartBtn) tugStartBtn.addEventListener("click", startTugGame);
       if (tugPlayAgainBtn) tugPlayAgainBtn.addEventListener("click", startTugGame);
       renderTugBar();
+
+      /* ---------------------------------- */
+      /* Game 5: Jake Run (Endless Runner)  */
+      /* ---------------------------------- */
+      var runCanvas = document.getElementById("run-canvas");
+      var runCtx = runCanvas ? runCanvas.getContext("2d") : null;
+      var runArena = document.getElementById("run-arena");
+      var runStartBtn = document.getElementById("run-start");
+      var runScoreEl = document.getElementById("run-score");
+      var runSpeedEl = document.getElementById("run-speed");
+      var runBestEl = document.getElementById("run-best");
+      var runOverlay = document.getElementById("run-overlay");
+      var runOverlayTitle = document.getElementById("run-overlay-title");
+      var runOverlayCopy = document.getElementById("run-overlay-copy");
+      var runOverlayBtn = document.getElementById("run-overlay-btn");
+      var runJumpBtn = document.getElementById("run-jump-btn");
+      var runDuckBtn = document.getElementById("run-duck-btn");
+
+      var RUN_W = 720;
+      var RUN_H = 260;
+      var GROUND_Y = 216;
+      var GRAVITY = 2250;
+      var JUMP_VEL = -760;
+      var BASE_SPEED = 335;
+      var MAX_SPEED = 690;
+
+      // Setup crisp DPR scaling
+      if (runCanvas && runCtx) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        runCanvas.width = RUN_W * dpr;
+        runCanvas.height = RUN_H * dpr;
+        runCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      var RUN_ALL_CHARS = STICKERS.concat([CRYING_JAKE]);
+      var runCharPicker = document.getElementById("run-char-picker");
+      var runCharBar = document.getElementById("run-char-bar");
+      var runCharNameEl = document.getElementById("run-char-name");
+
+      var runCharImgs = {};
+      RUN_ALL_CHARS.forEach(function (item) {
+        var img = new Image();
+        img.src = item.src;
+        img.addEventListener("load", function () {
+          if (!runRunning) drawRunFrame();
+        });
+        runCharImgs[item.name] = img;
+      });
+
+      var savedRunChar = null;
+      try {
+        savedRunChar = localStorage.getItem("jake_run_char");
+      } catch (err) {
+        savedRunChar = null;
+      }
+      var runSelectedName = runCharImgs[savedRunChar] ? savedRunChar : "Classic Jake";
+
+      function getObstacleImgs() {
+        return RUN_ALL_CHARS.filter(function (item) {
+          return item.name !== runSelectedName;
+        }).map(function (item) {
+          return runCharImgs[item.name];
+        });
+      }
+
+      function renderCharPicker() {
+        if (!runCharBar) return;
+        runCharBar.innerHTML = "";
+        if (runCharNameEl) runCharNameEl.textContent = runSelectedName;
+
+        RUN_ALL_CHARS.forEach(function (item) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "run-char-btn" + (item.name === runSelectedName ? " is-selected" : "");
+          btn.title = item.name;
+          btn.setAttribute("aria-label", "Run as " + item.name);
+          btn.setAttribute("aria-pressed", item.name === runSelectedName ? "true" : "false");
+          btn.innerHTML = '<img src="' + item.src + '" alt="" draggable="false" />';
+          btn.addEventListener("click", function () {
+            runSelectedName = item.name;
+            try { localStorage.setItem("jake_run_char", runSelectedName); } catch (err) {}
+            if (runCharNameEl) runCharNameEl.textContent = runSelectedName;
+            runCharBar.querySelectorAll(".run-char-btn").forEach(function (el) {
+              var active = el === btn;
+              el.classList.toggle("is-selected", active);
+              el.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            drawRunFrame();
+          });
+          runCharBar.appendChild(btn);
+        });
+      }
+      renderCharPicker();
+
+      var runBest = readBest("jake_run_best", 0);
+      var runRunning = false;
+      var runRaf = null;
+      var runLastTs = 0;
+      var runScore = 0;
+      var runBonus = 0;
+      var runSpeed = BASE_SPEED;
+      var runGroundOffset = 0;
+      var runSpawnTimer = 1.1;
+      var runTime = 0;
+      var runFlashTimer = 0;
+      var runLastMilestone = 0;
+      var runDuckHeld = false;
+      var runPopups = [];
+      var runObstacles = [];
+      var runBonuses = [];
+      var runClouds = [
+        { x: 110, y: 52, w: 68 },
+        { x: 350, y: 38, w: 84 },
+        { x: 590, y: 66, w: 58 }
+      ];
+      var runPlayer = {
+        x: 68,
+        y: GROUND_Y,
+        vy: 0,
+        grounded: true,
+        w: 50,
+        h: 66
+      };
+
+      function padScore(n) {
+        var s = String(Math.floor(Math.max(0, n)));
+        while (s.length < 5) s = "0" + s;
+        return s;
+      }
+
+      function updateRunStatsUI() {
+        var total = Math.floor(runScore + runBonus);
+        if (runScoreEl) runScoreEl.textContent = padScore(total);
+        if (runSpeedEl) runSpeedEl.textContent = (runSpeed / BASE_SPEED).toFixed(1) + "\u00d7";
+        if (runBestEl) runBestEl.textContent = padScore(runBest);
+      }
+      updateRunStatsUI();
+
+      function triggerRunJump() {
+        if (!runRunning) return;
+        if (runPlayer.grounded) {
+          runPlayer.vy = JUMP_VEL;
+          runPlayer.grounded = false;
+        }
+      }
+
+      function drawBreadLoaf(ctx, x, y, w, h) {
+        ctx.save();
+        ctx.shadowColor = "rgba(255, 210, 63, 0.9)";
+        ctx.shadowBlur = 12;
+
+        // Warm golden loaf silhouette
+        var r = h * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(x + 4, y + h - 4);
+        ctx.quadraticCurveTo(x, y + h * 0.35, x + w * 0.16, y + h * 0.22);
+        ctx.quadraticCurveTo(x + w * 0.5, y - 4, x + w * 0.84, y + h * 0.22);
+        ctx.quadraticCurveTo(x + w, y + h * 0.35, x + w - 4, y + h - 4);
+        ctx.quadraticCurveTo(x + w * 0.5, y + h, x + 4, y + h - 4);
+        ctx.closePath();
+
+        var grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, "#d98c3f");
+        grad.addColorStop(0.6, "#c47429");
+        grad.addColorStop(1, "#a65c1b");
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp sticker outline
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#171717";
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Soft glossy crust highlight
+        ctx.strokeStyle = "rgba(255, 240, 200, 0.72)";
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.2, y + h * 0.28);
+        ctx.quadraticCurveTo(x + w * 0.46, y + h * 0.12, x + w * 0.72, y + h * 0.24);
+        ctx.stroke();
+
+        // Diagonal bakery score marks
+        ctx.strokeStyle = "#f7d49c";
+        ctx.lineWidth = 3;
+        for (var s = 0; s < 3; s++) {
+          var sx = x + w * (0.28 + s * 0.21);
+          ctx.beginPath();
+          ctx.moveTo(sx - 3, y + h * 0.36);
+          ctx.lineTo(sx + 5, y + h * 0.58);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawRunFrame() {
+        if (!runCtx) return;
+        var ctx = runCtx;
+
+        // Sky backdrop
+        ctx.fillStyle = runFlashTimer > 0 ? "#fef9e7" : "#fffbf5";
+        ctx.fillRect(0, 0, RUN_W, RUN_H);
+
+        // Subtle clouds
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#eadfce";
+        ctx.lineWidth = 2;
+        runClouds.forEach(function (c) {
+          ctx.beginPath();
+          ctx.roundRect(c.x, c.y, c.w, 18, 9);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(c.x + c.w * 0.32, c.y, 11, Math.PI, 0);
+          ctx.arc(c.x + c.w * 0.62, c.y, 14, Math.PI, 0);
+          ctx.fill();
+        });
+
+        // Ground line + scrolling dashes
+        ctx.strokeStyle = "#171717";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, GROUND_Y);
+        ctx.lineTo(RUN_W, GROUND_Y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#d6c8b4";
+        for (var gx = -(runGroundOffset % 44); gx < RUN_W + 44; gx += 44) {
+          ctx.fillRect(gx, GROUND_Y + 9, 18, 4);
+          ctx.fillRect(gx + 26, GROUND_Y + 18, 8, 3);
+        }
+
+        // Bonus loaves of bread
+        runBonuses.forEach(function (b) {
+          var bob = Math.sin(runTime * 6 + b.phase) * 4;
+          drawBreadLoaf(ctx, b.x, b.y + bob, b.w, b.h);
+        });
+
+        // Obstacles (any other stickers)
+        runObstacles.forEach(function (ob) {
+          var offsetY = ob.kind === "flying" ? Math.sin(runTime * 11 + ob.phase) * 6 : 0;
+          if (ob.img && ob.img.complete && ob.img.naturalWidth) {
+            ctx.save();
+            // Subtle white sticker lift around obstacle
+            ctx.shadowColor = "rgba(23, 23, 23, 0.16)";
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 3;
+            ctx.drawImage(ob.img, ob.x, ob.y + offsetY, ob.w, ob.h);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "#ef2d1a";
+            ctx.fillRect(ob.x, ob.y + offsetY, ob.w, ob.h);
+          }
+        });
+
+        // Player (selected sticker)
+        var ducking = runDuckHeld && runPlayer.grounded;
+        var activePlayerImg = runCharImgs[runSelectedName];
+        var pRatio = (activePlayerImg && activePlayerImg.naturalWidth && activePlayerImg.naturalHeight)
+          ? (activePlayerImg.naturalWidth / activePlayerImg.naturalHeight)
+          : 0.78;
+        var ph = ducking ? 42 : runPlayer.h;
+        var pw = Math.max(40, Math.min(72, Math.round(ph * pRatio * (ducking ? 1.28 : 1))));
+        var px = runPlayer.x;
+        var py = runPlayer.y - ph;
+        var strideBounce = runPlayer.grounded && runRunning ? Math.abs(Math.sin(runTime * 15)) * 5 : 0;
+        var tilt = !runPlayer.grounded ? (runPlayer.vy < 0 ? -0.14 : 0.12) : (ducking ? 0.1 : Math.sin(runTime * 15) * 0.04);
+
+        ctx.save();
+        // Ground shadow
+        var heightAbove = Math.max(0, GROUND_Y - runPlayer.y);
+        var shadowScale = Math.max(0.4, 1 - heightAbove / 170);
+        ctx.fillStyle = "rgba(23, 23, 23, 0.16)";
+        ctx.beginPath();
+        ctx.ellipse(px + pw / 2, GROUND_Y + 2, (pw * 0.42) * shadowScale, 4.5 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.translate(px + pw / 2, py + ph / 2 - strideBounce);
+        ctx.rotate(tilt);
+        if (activePlayerImg && activePlayerImg.complete && activePlayerImg.naturalWidth) {
+          ctx.drawImage(activePlayerImg, -pw / 2, -ph / 2, pw, ph);
+        } else {
+          ctx.fillStyle = "#ef2d1a";
+          ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+        }
+        ctx.restore();
+
+        // Floating +50 popups
+        runPopups.forEach(function (pop) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life / 0.7);
+          ctx.font = "700 18px Fredoka, sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#ffffff";
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = "#b45309";
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        });
+      }
+
+      function spawnRunObstacle() {
+        var totalScore = Math.floor(runScore + runBonus);
+        var obstacleImgs = getObstacleImgs();
+        var img = obstacleImgs[Math.floor(Math.random() * obstacleImgs.length)];
+        var isFlying = totalScore >= 120 && Math.random() < 0.28;
+        var targetH = isFlying ? 50 : 54;
+        var ratio = (img && img.naturalWidth && img.naturalHeight) ? (img.naturalWidth / img.naturalHeight) : 0.8;
+        var targetW = Math.max(36, Math.min(64, Math.round(targetH * ratio)));
+
+        var ob = {
+          kind: isFlying ? "flying" : "ground",
+          img: img,
+          x: RUN_W + 24,
+          y: isFlying ? (GROUND_Y - 96) : (GROUND_Y - targetH),
+          w: targetW,
+          h: targetH,
+          phase: Math.random() * Math.PI * 2
+        };
+        runObstacles.push(ob);
+
+        // Occasional high loaf of bread bonus (+50)
+        if (Math.random() < 0.34 && ob.kind !== "flying") {
+          runBonuses.push({
+            x: ob.x + 6,
+            y: GROUND_Y - 122 - Math.random() * 18,
+            w: 44,
+            h: 28,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        var speedRatio = runSpeed / BASE_SPEED;
+        var minGap = Math.max(0.72, 1.38 / speedRatio);
+        var maxGap = Math.max(1.15, 2.05 / speedRatio);
+        runSpawnTimer = minGap + Math.random() * (maxGap - minGap);
+      }
+
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function stopRunGame(showOver) {
+        runRunning = false;
+        runDuckHeld = false;
+        if (runRaf !== null) {
+          cancelAnimationFrame(runRaf);
+          runRaf = null;
+        }
+        if (runStartBtn) runStartBtn.textContent = "Start Game";
+        if (runOverlay) runOverlay.hidden = false;
+        if (runCharPicker) runCharPicker.hidden = false;
+
+        if (showOver) {
+          var finalScore = Math.floor(runScore + runBonus);
+          var isNewBest = finalScore > runBest;
+          if (isNewBest) {
+            runBest = finalScore;
+            writeBest("jake_run_best", runBest);
+          }
+          updateRunStatsUI();
+          if (runOverlayTitle) runOverlayTitle.textContent = "Game Over!";
+          if (runOverlayCopy) {
+            runOverlayCopy.textContent =
+              "Score: " + finalScore + (isNewBest ? " (New Best!)" : " · Best: " + runBest);
+          }
+          if (runOverlayBtn) runOverlayBtn.textContent = "Play Again";
+        } else {
+          if (runOverlayTitle) runOverlayTitle.textContent = "Ready to run?";
+          if (runOverlayCopy) runOverlayCopy.textContent = "Tap the track or press Space / \u2191 to jump!";
+          if (runOverlayBtn) runOverlayBtn.textContent = "Play";
+        }
+        drawRunFrame();
+      }
+
+      function stepRun(ts) {
+        if (!runRunning) return;
+        if (!runLastTs) runLastTs = ts;
+        var dt = Math.min(0.05, (ts - runLastTs) / 1000);
+        runLastTs = ts;
+        runTime += dt;
+        if (runFlashTimer > 0) runFlashTimer = Math.max(0, runFlashTimer - dt);
+
+        // Increase speed & distance score
+        runSpeed = Math.min(MAX_SPEED, runSpeed + dt * 11.5);
+        runScore += dt * (runSpeed / 32);
+        runGroundOffset += runSpeed * dt;
+
+        var totalInt = Math.floor(runScore + runBonus);
+        var milestone = Math.floor(totalInt / 100);
+        if (milestone > runLastMilestone && totalInt > 0) {
+          runLastMilestone = milestone;
+          runFlashTimer = 0.25;
+        }
+
+        // Move clouds
+        runClouds.forEach(function (c) {
+          c.x -= runSpeed * 0.12 * dt;
+          if (c.x + c.w < -20) {
+            c.x = RUN_W + 30 + Math.random() * 80;
+            c.y = 28 + Math.random() * 54;
+          }
+        });
+
+        // Player vertical physics
+        var grav = !runPlayer.grounded && runDuckHeld ? GRAVITY * 2.4 : GRAVITY;
+        runPlayer.vy += grav * dt;
+        runPlayer.y += runPlayer.vy * dt;
+        if (runPlayer.y >= GROUND_Y) {
+          runPlayer.y = GROUND_Y;
+          runPlayer.vy = 0;
+          runPlayer.grounded = true;
+        }
+
+        // Spawning
+        runSpawnTimer -= dt;
+        if (runSpawnTimer <= 0) {
+          spawnRunObstacle();
+        }
+
+        // Move & check player hitbox (slightly forgiving!)
+        var ducking = runDuckHeld && runPlayer.grounded;
+        var pw = ducking ? 60 : runPlayer.w;
+        var ph = ducking ? 42 : runPlayer.h;
+        var pBox = {
+          x: runPlayer.x + 10,
+          y: runPlayer.y - ph + 8,
+          w: pw - 20,
+          h: ph - 12
+        };
+
+        var nextObs = [];
+        for (var i = 0; i < runObstacles.length; i++) {
+          var ob = runObstacles[i];
+          ob.x -= runSpeed * dt;
+          var oBox = {
+            x: ob.x + 7,
+            y: ob.y + 7,
+            w: ob.w - 14,
+            h: ob.h - 10
+          };
+          if (rectsOverlap(pBox, oBox)) {
+            drawRunFrame();
+            stopRunGame(true);
+            return;
+          }
+          if (ob.x + ob.w > -40) nextObs.push(ob);
+        }
+        runObstacles = nextObs;
+
+        var nextBonuses = [];
+        for (var j = 0; j < runBonuses.length; j++) {
+          var b = runBonuses[j];
+          b.x -= runSpeed * dt;
+          if (rectsOverlap(pBox, b)) {
+            runBonus += 50;
+            runPopups.push({ x: b.x + b.w / 2, y: b.y, text: "+50!", life: 0.7 });
+          } else if (b.x + b.w > -40) {
+            nextBonuses.push(b);
+          }
+        }
+        runBonuses = nextBonuses;
+
+        var nextPopups = [];
+        for (var p = 0; p < runPopups.length; p++) {
+          var pop = runPopups[p];
+          pop.y -= 42 * dt;
+          pop.life -= dt;
+          if (pop.life > 0) nextPopups.push(pop);
+        }
+        runPopups = nextPopups;
+
+        updateRunStatsUI();
+        drawRunFrame();
+        runRaf = requestAnimationFrame(stepRun);
+      }
+
+      function startRunGame() {
+        stopRunGame(false);
+        runScore = 0;
+        runBonus = 0;
+        runSpeed = BASE_SPEED;
+        runGroundOffset = 0;
+        runSpawnTimer = 0.9;
+        runTime = 0;
+        runFlashTimer = 0;
+        runLastMilestone = 0;
+        runDuckHeld = false;
+        runObstacles = [];
+        runBonuses = [];
+        runPopups = [];
+        runPlayer.y = GROUND_Y;
+        runPlayer.vy = 0;
+        runPlayer.grounded = true;
+        runRunning = true;
+        runLastTs = 0;
+        updateRunStatsUI();
+        if (runOverlay) runOverlay.hidden = true;
+        if (runCharPicker) runCharPicker.hidden = true;
+        if (runStartBtn) runStartBtn.textContent = "Restart";
+        if (runArena) runArena.focus();
+        runRaf = requestAnimationFrame(stepRun);
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (activeGame !== "run") return;
+        var k = e.key;
+        if (k === " " || k === "ArrowUp" || k === "w" || k === "W") {
+          e.preventDefault();
+          if (!runRunning) {
+            startRunGame();
+          } else {
+            triggerRunJump();
+          }
+        } else if (k === "ArrowDown" || k === "s" || k === "S") {
+          e.preventDefault();
+          runDuckHeld = true;
+        }
+      });
+
+      document.addEventListener("keyup", function (e) {
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+          runDuckHeld = false;
+        }
+      });
+
+      if (runArena) {
+        runArena.addEventListener("pointerdown", function (e) {
+          if (e.target === runOverlayBtn) return;
+          if (runRunning) {
+            triggerRunJump();
+          }
+        });
+      }
+      if (runJumpBtn) {
+        runJumpBtn.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          if (!runRunning) startRunGame();
+          else triggerRunJump();
+        });
+      }
+      if (runDuckBtn) {
+        runDuckBtn.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          runDuckHeld = true;
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+          runDuckBtn.addEventListener(ev, function () { runDuckHeld = false; });
+        });
+      }
+
+      if (runStartBtn) runStartBtn.addEventListener("click", startRunGame);
+      if (runOverlayBtn) runOverlayBtn.addEventListener("click", startRunGame);
+      drawRunFrame();
     })();
   </script>
 </body>
