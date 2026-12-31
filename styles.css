@@ -3288,10 +3288,20 @@ body {
   animation: esc-fade-black 2s ease-in-out forwards;
 }
 
+.esc-fade.is-fade-in {
+  animation: esc-fade-in-from-black 2s ease-out forwards;
+}
+
 @keyframes esc-fade-black {
   0% { opacity: 0; }
   45% { opacity: 1; }
   55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes esc-fade-in-from-black {
+  0% { opacity: 1; }
+  18% { opacity: 1; }
   100% { opacity: 0; }
 }
 
@@ -3330,6 +3340,232 @@ body {
   background: #fff1ef;
   border-color: #fca5a5;
   color: #a61b0e;
+}
+
+/* Secret Black Room Dodge Mini Game */
+.escape-stage.has-secret .esc-scene,
+.escape-stage.has-secret .esc-lens-blur,
+.escape-stage.has-secret .esc-narration,
+.escape-stage.has-secret::before {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.esc-secret {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: #000000;
+  padding: 0.85rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  color: #f4f4f5;
+  font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.esc-secret[hidden] {
+  display: none;
+}
+
+.esc-secret-hud {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.esc-secret-tag {
+  padding: 0.16rem 0.65rem;
+  border: 1.5px solid #52525b;
+  color: #a1a1aa;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.esc-secret-timer {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ef2d1a;
+  font-variant-numeric: tabular-nums;
+}
+
+.esc-secret-prompt-bar {
+  width: min(100%, 340px);
+  height: 8px;
+  border-radius: 999px;
+  background: #18181b;
+  border: 1px solid #3f3f46;
+  overflow: hidden;
+}
+
+.esc-secret-prompt-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ef2d1a 0%, #ffd23f 100%);
+}
+
+.esc-secret-prompt-fill.is-untimed {
+  background: #ffd23f;
+  opacity: 0.72;
+}
+
+.esc-secret-dialog {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: #000000;
+  padding: 0.75rem 0.9rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  cursor: pointer;
+  animation: esc-dialog-in 0.22s ease-out;
+}
+
+.esc-secret-dialog[hidden] {
+  display: none;
+}
+
+.esc-secret-dialog.is-centered {
+  align-items: center;
+}
+
+.esc-secret-dialog.is-centered .esc-secret-portrait {
+  margin-left: 0;
+  transform-origin: bottom center;
+  animation: esc-portrait-fade-in 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes esc-portrait-fade-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.62); }
+  100% { opacity: 1; transform: translateY(0) scale(1.12); }
+}
+
+.esc-secret-portrait {
+  position: relative;
+  z-index: 1;
+  width: 148px;
+  height: 172px;
+  margin-left: 0.75rem;
+  margin-bottom: -36px;
+  user-select: none;
+  pointer-events: none;
+  animation: unknown-breathe 2.2s ease-in-out infinite;
+}
+
+.esc-dodge-arena {
+  position: relative;
+  flex: 1;
+  width: min(100%, 360px);
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  grid-template-rows: 52px 1fr 52px;
+  align-items: center;
+  justify-items: center;
+  gap: 0.35rem;
+}
+
+.esc-unknown-wrap {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.esc-unknown-svg {
+  animation: unknown-breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes unknown-breathe {
+  0%, 100% { transform: scale(1) translateY(0); opacity: 0.92; }
+  50% { transform: scale(1.05) translateY(-3px); opacity: 1; }
+}
+
+.esc-dodge-key {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #0d0d10;
+  color: #52525b;
+  border: 2px solid #27272a;
+  font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease, background-color 0.08s ease, color 0.08s ease, border-color 0.08s ease;
+}
+
+.esc-dodge-key.is-w { grid-column: 2; grid-row: 1; }
+.esc-dodge-key.is-a { grid-column: 1; grid-row: 2; }
+.esc-dodge-key.is-d { grid-column: 3; grid-row: 2; }
+.esc-dodge-key.is-s { grid-column: 2; grid-row: 3; }
+
+.esc-dodge-key.is-active {
+  background: #ef2d1a;
+  color: #ffffff;
+  border-color: #ffd23f;
+  box-shadow: 0 0 18px rgba(239, 45, 26, 0.85);
+  transform: scale(1.16);
+}
+
+.esc-dodge-key.is-hit {
+  background: #166534;
+  color: #dcfce7;
+  border-color: #4ade80;
+  transform: scale(0.95);
+}
+
+.esc-dodge-key.is-fail {
+  background: #7f1d1d;
+  color: #fecaca;
+  border-color: #f87171;
+}
+
+.esc-secret-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #d4d4d8;
+}
+
+@media (max-width: 560px) {
+  .esc-secret {
+    padding: 0.55rem 0.7rem;
+  }
+  .esc-dodge-arena {
+    grid-template-columns: 44px 1fr 44px;
+    grid-template-rows: 40px 1fr 40px;
+  }
+  .esc-dodge-key {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+  }
+  .esc-unknown-svg {
+    width: 72px;
+    height: 84px;
+  }
+  .esc-secret-portrait {
+    width: 100px;
+    height: 116px;
+    margin-bottom: -24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esc-unknown-svg {
+    animation: none;
+  }
 }
 
 @media (max-width: 560px) {

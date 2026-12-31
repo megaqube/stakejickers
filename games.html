@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=37" />
+  <link rel="stylesheet" href="styles.css?v=44" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -329,6 +329,69 @@
           </div>
         </div>
 
+        <!-- Secret Black Room: 10s WASD/Arrow Dodge Mini Game -->
+        <div class="esc-secret" id="esc-secret" hidden>
+          <div class="esc-secret-hud">
+            <span class="esc-secret-tag" id="esc-secret-progress">0 / 15</span>
+            <strong class="esc-secret-timer" id="esc-secret-timer">10.0s</strong>
+          </div>
+
+          <div class="esc-secret-prompt-bar" aria-hidden="true">
+            <div class="esc-secret-prompt-fill" id="esc-secret-prompt-fill"></div>
+          </div>
+
+          <div class="esc-dodge-arena">
+            <button type="button" class="esc-dodge-key is-w" data-dir="w" id="esc-key-w" aria-label="Dodge Up (W or Up Arrow)">W</button>
+            <button type="button" class="esc-dodge-key is-a" data-dir="a" id="esc-key-a" aria-label="Dodge Left (A or Left Arrow)">A</button>
+
+            <div class="esc-unknown-wrap" aria-label="Unknown shadowy character">
+              <svg class="esc-unknown-svg" viewBox="0 0 120 140" width="96" height="112" aria-hidden="true">
+                <defs>
+                  <radialGradient id="unk-glow" cx="50%" cy="45%" r="50%">
+                    <stop offset="0%" stop-color="rgba(239, 45, 26, 0.35)" />
+                    <stop offset="100%" stop-color="rgba(0, 0, 0, 0)" />
+                  </radialGradient>
+                </defs>
+                <ellipse cx="60" cy="70" rx="52" ry="60" fill="url(#unk-glow)" />
+                <!-- Shadowy silhouette placeholder -->
+                <path d="M22 132 C22 92 32 76 42 70 C30 62 24 46 28 30 C32 14 46 8 60 8 C74 8 88 14 92 30 C96 46 90 62 78 70 C88 76 98 92 98 132 Z"
+                      fill="#0d0d10" stroke="#52525b" stroke-width="2.5" stroke-dasharray="5 3" />
+                <!-- Eerie glowing eyes -->
+                <ellipse cx="47" cy="44" rx="5.5" ry="7" fill="#ef2d1a" />
+                <ellipse cx="73" cy="44" rx="5.5" ry="7" fill="#ef2d1a" />
+                <circle cx="47" cy="42" r="2" fill="#fff5f5" />
+                <circle cx="73" cy="42" r="2" fill="#fff5f5" />
+                <!-- Faint question mark on chest -->
+                <text x="60" y="106" text-anchor="middle" font-family="Courier New, monospace" font-size="28" font-weight="700" fill="#a1a1aa">?</text>
+              </svg>
+            </div>
+
+            <button type="button" class="esc-dodge-key is-d" data-dir="d" id="esc-key-d" aria-label="Dodge Right (D or Right Arrow)">D</button>
+            <button type="button" class="esc-dodge-key is-s" data-dir="s" id="esc-key-s" aria-label="Dodge Down (S or Down Arrow)">S</button>
+          </div>
+
+          <p class="esc-secret-hint" id="esc-secret-hint">GET READY...</p>
+
+          <!-- Intro dialogue before the dodge mini game starts -->
+          <div class="esc-secret-dialog" id="esc-secret-dialog" role="button" tabindex="0" aria-label="Continue dialogue" hidden>
+            <svg class="esc-secret-portrait" viewBox="0 0 120 140" width="136" height="158" aria-hidden="true">
+              <ellipse cx="60" cy="70" rx="52" ry="60" fill="url(#unk-glow)" />
+              <path d="M22 132 C22 92 32 76 42 70 C30 62 24 46 28 30 C32 14 46 8 60 8 C74 8 88 14 92 30 C96 46 90 62 78 70 C88 76 98 92 98 132 Z"
+                    fill="#0d0d10" stroke="#52525b" stroke-width="2.5" stroke-dasharray="5 3" />
+              <ellipse cx="47" cy="44" rx="5.5" ry="7" fill="#ef2d1a" />
+              <ellipse cx="73" cy="44" rx="5.5" ry="7" fill="#ef2d1a" />
+              <circle cx="47" cy="42" r="2" fill="#fff5f5" />
+              <circle cx="73" cy="42" r="2" fill="#fff5f5" />
+              <text x="60" y="106" text-anchor="middle" font-family="Courier New, monospace" font-size="28" font-weight="700" fill="#a1a1aa">?</text>
+            </svg>
+            <div class="esc-dialog-box">
+              <div class="esc-speaker">???</div>
+              <div class="esc-bubble" id="esc-secret-bubble">Oh? Has someone wandered too far?</div>
+              <span class="esc-dialog-caret" aria-hidden="true">&#9660;</span>
+            </div>
+          </div>
+        </div>
+
         <!-- Game Over Overlay -->
         <div class="catch-overlay esc-gameover" id="esc-gameover" hidden>
           <p class="catch-overlay-title">Game Over!</p>
@@ -429,6 +492,7 @@
         if (name !== "catch") stopCatchGame(false);
         if (name !== "tug") stopTugGame(false);
         if (name !== "run") stopRunGame(false);
+        if (name !== "escape") stopEscSecret();
         if (name === "run") drawRunFrame();
 
         tabButtons.forEach(function (btn) {
@@ -1794,7 +1858,38 @@
       var escGameover = document.getElementById("esc-gameover");
       var escGameoverCopy = document.getElementById("esc-gameover-copy");
       var escFade = document.getElementById("esc-fade");
+      var escSecret = document.getElementById("esc-secret");
+      var escSecretProgressEl = document.getElementById("esc-secret-progress");
+      var escSecretTimerEl = document.getElementById("esc-secret-timer");
+      var escSecretPromptFill = document.getElementById("esc-secret-prompt-fill");
+      var escSecretHint = document.getElementById("esc-secret-hint");
+      var escSecretDialog = document.getElementById("esc-secret-dialog");
+      var escSecretBubble = document.getElementById("esc-secret-bubble");
+      var escKeyBtns = {
+        w: document.getElementById("esc-key-w"),
+        a: document.getElementById("esc-key-a"),
+        s: document.getElementById("esc-key-s"),
+        d: document.getElementById("esc-key-d")
+      };
       var escFadeTimers = [];
+      var escForceSecret = false;
+      var escSecretTimers = [];
+      var escSecretRaf = null;
+      var escSecretRunning = false;
+      var escSecretDialogStep = -1; // -1 = inactive, >= 0 = active line index
+      var escSecretDialogLines = [];
+      var escSecretDialogOnDone = null;
+      var escSecretFirstDodge = false;
+      var escSecretStartMs = 0;
+      var escSecretPromptDir = null;
+      var escSecretLastDir = null;
+      var escSecretDodges = 0;
+      var ESC_SECRET_LINES = [
+        "Oh? Has someone wandered too far?",
+        "Wonderful!"
+      ];
+      var ESC_SECRET_DURATION_MS = 10000;
+      var ESC_SECRET_GOAL = 15;
       var escRestartBtn = document.getElementById("esc-restart");
       var escTryAgainBtn = document.getElementById("esc-try-again");
       var escLog = document.getElementById("esc-log");
@@ -1891,7 +1986,274 @@
         }
       }
 
-      function enterEscapeRoom() {
+      function stopEscSecret() {
+        escSecretRunning = false;
+        escSecretDialogStep = -1;
+        escSecretDialogLines = [];
+        escSecretDialogOnDone = null;
+        escSecretFirstDodge = false;
+        escSecretPromptDir = null;
+        escSecretLastDir = null;
+        escSecretDodges = 0;
+        while (escSecretTimers.length) {
+          clearTimeout(escSecretTimers.pop());
+        }
+        if (escSecretRaf !== null) {
+          cancelAnimationFrame(escSecretRaf);
+          escSecretRaf = null;
+        }
+        Object.keys(escKeyBtns).forEach(function (k) {
+          if (escKeyBtns[k]) escKeyBtns[k].classList.remove("is-active", "is-hit", "is-fail");
+        });
+        if (escSecretPromptFill) {
+          escSecretPromptFill.style.width = "0%";
+          escSecretPromptFill.classList.remove("is-untimed");
+        }
+        if (escSecretDialog) {
+          escSecretDialog.hidden = true;
+          escSecretDialog.classList.remove("is-centered");
+        }
+        if (escSecret) escSecret.hidden = true;
+        if (escStage) escStage.classList.remove("has-secret");
+      }
+
+      function openEscSecretDialog(lines, centered, onDone) {
+        escSecretDialogLines = lines;
+        escSecretDialogStep = 0;
+        escSecretDialogOnDone = onDone;
+        if (escSecretBubble) escSecretBubble.textContent = lines[0];
+        if (escSecretDialog) {
+          escSecretDialog.classList.toggle("is-centered", Boolean(centered));
+          escSecretDialog.hidden = false;
+        }
+      }
+
+      function failEscSecret(reason) {
+        if (!escSecretRunning) return;
+        var dodgesAtFail = escSecretDodges;
+        if (escSecretPromptDir && escKeyBtns[escSecretPromptDir]) {
+          escKeyBtns[escSecretPromptDir].classList.remove("is-active");
+          escKeyBtns[escSecretPromptDir].classList.add("is-fail");
+        }
+        escSecretRunning = false;
+        escSecretPromptDir = null;
+        while (escSecretTimers.length) clearTimeout(escSecretTimers.pop());
+        if (escSecretRaf !== null) {
+          cancelAnimationFrame(escSecretRaf);
+          escSecretRaf = null;
+        }
+        if (escSecretHint) escSecretHint.textContent = reason;
+        if (escStage) {
+          escStage.classList.remove("is-ouch");
+          void escStage.offsetWidth;
+          escStage.classList.add("is-ouch");
+        }
+        setEscLog(reason + " Click anywhere to continue...", "is-bad");
+
+        var failLine = dodgesAtFail <= 5
+          ? "Better luck next time."
+          : (dodgesAtFail <= 10 ? "well that's too bad..." : "so close, what a shame.");
+
+        escSecretTimers.push(setTimeout(function () {
+          openEscSecretDialog([failLine], true, function () {
+            if (escSecretDialog) escSecretDialog.hidden = true;
+            escMode = "gameover";
+            setEscLog(reason + " Game over!", "is-bad");
+            if (escGameoverCopy) {
+              escGameoverCopy.textContent =
+                reason + " · Reached Room " + escRoom + " · Best Room: " + escBest;
+            }
+            if (escGameover) escGameover.hidden = false;
+          });
+        }, 450));
+      }
+
+      function finishSurviveTransition() {
+        clearEscFadeTimers();
+        escMode = "transition";
+
+        // Snap overlay to solid black BEFORE hiding the secret room so nothing flashes underneath
+        if (escFade) {
+          escFade.style.opacity = "1";
+          void escFade.offsetWidth;
+        }
+
+        // Swap straight into the next normal room underneath solid black
+        stopEscSecret();
+        escRoom += 1;
+        enterEscapeRoom(true);
+        setEscLog("You survived the darkness! Stepping back into the hallway...", "is-good");
+
+        // Smoothly fade in from black into the new room (2s)
+        if (escFade) {
+          escFade.style.opacity = "";
+          void escFade.offsetWidth;
+          escFade.classList.add("is-fade-in");
+        }
+        escFadeTimers.push(setTimeout(function () {
+          if (escFade) escFade.classList.remove("is-fade-in");
+        }, 2050));
+      }
+
+      function surviveEscSecret() {
+        if (!escSecretRunning) return;
+        escSecretRunning = false;
+        escSecretPromptDir = null;
+        while (escSecretTimers.length) clearTimeout(escSecretTimers.pop());
+        if (escSecretRaf !== null) {
+          cancelAnimationFrame(escSecretRaf);
+          escSecretRaf = null;
+        }
+        Object.keys(escKeyBtns).forEach(function (k) {
+          if (escKeyBtns[k]) escKeyBtns[k].classList.remove("is-active", "is-hit", "is-fail");
+        });
+        setEscLog("Click anywhere to continue...", "is-good");
+
+        openEscSecretDialog(["aww... see you next time", "I guess"], true, function () {
+          finishSurviveTransition();
+        });
+      }
+
+      function updateEscSecretProgress() {
+        if (escSecretProgressEl) {
+          escSecretProgressEl.textContent = escSecretDodges + " / " + ESC_SECRET_GOAL;
+        }
+        if (escSecretPromptFill) {
+          escSecretPromptFill.style.width = Math.min(100, (escSecretDodges / ESC_SECRET_GOAL) * 100).toFixed(1) + "%";
+        }
+      }
+
+      function showNextSecretPrompt() {
+        if (!escSecretRunning) return;
+        var dirs = ["w", "a", "s", "d"];
+        // Avoid repeating the exact same key twice in a row when possible
+        var choices = escSecretLastDir ? dirs.filter(function (d) { return d !== escSecretLastDir; }) : dirs;
+        var dir = choices[Math.floor(Math.random() * choices.length)];
+        escSecretPromptDir = dir;
+        escSecretLastDir = dir;
+        Object.keys(escKeyBtns).forEach(function (k) {
+          if (escKeyBtns[k]) escKeyBtns[k].classList.remove("is-active", "is-hit", "is-fail");
+        });
+        if (escKeyBtns[dir]) escKeyBtns[dir].classList.add("is-active");
+        if (escSecretHint) escSecretHint.textContent = "DODGE " + dir.toUpperCase() + "!";
+      }
+
+      function scheduleNextSecretPrompt() {
+        if (!escSecretRunning) return;
+        escSecretTimers.push(setTimeout(showNextSecretPrompt, 70));
+      }
+
+      function stepEscSecret() {
+        if (!escSecretRunning) return;
+
+        // While waiting on the very first dodge, pause the 10s countdown clock
+        if (escSecretFirstDodge) {
+          if (escSecretTimerEl) escSecretTimerEl.textContent = "10.0s";
+          escSecretRaf = requestAnimationFrame(stepEscSecret);
+          return;
+        }
+
+        var now = performance.now();
+        var elapsed = now - escSecretStartMs;
+        var left = Math.max(0, ESC_SECRET_DURATION_MS - elapsed);
+
+        if (escSecretTimerEl) {
+          escSecretTimerEl.textContent = (left / 1000).toFixed(1) + "s";
+        }
+
+        if (left <= 0) {
+          if (escSecretDodges >= ESC_SECRET_GOAL) {
+            surviveEscSecret();
+          } else {
+            failEscSecret("Time's up! You got " + escSecretDodges + " / " + ESC_SECRET_GOAL + " dodges.");
+          }
+          return;
+        }
+        escSecretRaf = requestAnimationFrame(stepEscSecret);
+      }
+
+      function handleSecretDodgeInput(dir) {
+        if (!escSecretRunning || escMode !== "secret") return;
+        if (!escSecretPromptDir) return; // ignore idle taps during the 70ms transition
+        if (dir === escSecretPromptDir) {
+          var hitBtn = escKeyBtns[dir];
+          var wasFirst = escSecretFirstDodge;
+          escSecretPromptDir = null;
+          escSecretFirstDodge = false;
+          escSecretDodges += 1;
+          updateEscSecretProgress();
+
+          if (hitBtn) {
+            hitBtn.classList.remove("is-active");
+            hitBtn.classList.add("is-hit");
+            setTimeout(function () { hitBtn.classList.remove("is-hit"); }, 140);
+          }
+
+          if (escSecretDodges >= ESC_SECRET_GOAL) {
+            surviveEscSecret();
+            return;
+          }
+
+          if (wasFirst) {
+            // Start the 10-second timer right after hitting the untimed first dodge
+            escSecretStartMs = performance.now();
+            if (escSecretPromptFill) escSecretPromptFill.classList.remove("is-untimed");
+            setEscLog("GO! Get " + ESC_SECRET_GOAL + " dodges before time runs out!", "is-bad");
+          }
+
+          if (escSecretHint) escSecretHint.textContent = "DODGED! (" + escSecretDodges + " / " + ESC_SECRET_GOAL + ")";
+          scheduleNextSecretPrompt();
+        } else {
+          failEscSecret("Wrong key! Needed " + escSecretPromptDir.toUpperCase() + ".");
+        }
+      }
+
+      function beginEscSecretGameplay() {
+        if (escSecretDialog) escSecretDialog.hidden = true;
+        escSecretDialogStep = -1;
+        escSecretRunning = true;
+        escSecretFirstDodge = true;
+        escSecretDodges = 0;
+        escSecretLastDir = null;
+        escSecretStartMs = performance.now();
+        updateEscSecretProgress();
+
+        // First dodge lights up immediately with NO timer
+        showNextSecretPrompt();
+        if (escSecretPromptFill) escSecretPromptFill.classList.add("is-untimed");
+        if (escSecretHint) {
+          escSecretHint.textContent = "PRESS " + escSecretPromptDir.toUpperCase() + " TO BEGIN (NO TIMER)";
+        }
+        setEscLog("Hit " + escSecretPromptDir.toUpperCase() + " (or matching Arrow key) to start — get 15 dodges in 10 seconds!", "is-bad");
+        escSecretRaf = requestAnimationFrame(stepEscSecret);
+      }
+
+      function advanceEscSecretDialog() {
+        if (escMode !== "secret" || escSecretDialogStep < 0) return;
+        escSecretDialogStep += 1;
+        if (escSecretDialogStep < escSecretDialogLines.length) {
+          if (escSecretBubble) escSecretBubble.textContent = escSecretDialogLines[escSecretDialogStep];
+        } else {
+          var cb = escSecretDialogOnDone;
+          escSecretDialogStep = -1;
+          escSecretDialogLines = [];
+          escSecretDialogOnDone = null;
+          if (typeof cb === "function") cb();
+        }
+      }
+
+      function startEscSecret() {
+        stopEscSecret();
+        escMode = "secret";
+        if (escStage) escStage.classList.add("has-secret");
+        if (escSecret) escSecret.hidden = false;
+        if (escSecretTimerEl) escSecretTimerEl.textContent = "10.0s";
+        if (escSecretHint) escSecretHint.textContent = "";
+        setEscLog("Click anywhere in the room to continue...", "is-bad");
+        openEscSecretDialog(ESC_SECRET_LINES, false, beginEscSecretGameplay);
+      }
+
+      function enterEscapeRoom(forceNormal) {
         if (escRoom > escBest) {
           escBest = escRoom;
           writeBest("jake_escape_best", escBest);
@@ -1899,12 +2261,26 @@
         updateEscUI();
         updateEscRoomDecay();
 
+        stopEscSecret();
         if (escBreadSpot) escBreadSpot.hidden = true;
         if (escEncounter) escEncounter.hidden = true;
         if (escStage) escStage.classList.remove("has-encounter");
         if (escGameover) escGameover.hidden = true;
         if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
         escDoorBtns.forEach(function (b) { b.disabled = false; b.classList.remove("is-opening"); });
+
+        if (forceNormal) {
+          escMode = "doors";
+          if (escNarration) escNarration.textContent = "You made it out of the darkness. Three doors stand ahead.";
+          setEscLog("You survived! Pick Door 1, 2, or 3 to continue.", "is-good");
+          return;
+        }
+
+        if (escForceSecret) {
+          escForceSecret = false;
+          startEscSecret();
+          return;
+        }
 
         if (escRoom === 1) {
           escMode = "doors";
@@ -1913,8 +2289,11 @@
         }
 
         var roll = Math.random();
-        if (roll < 0.12) {
-          // Bread encounter room
+        if (roll < 0.02) {
+          // 2% chance secret pitch-black dodge room
+          startEscSecret();
+        } else if (roll < 0.14) {
+          // Bread encounter room (12%)
           escMode = "bread";
           if (escNarration) escNarration.textContent = "A warm loaf of bread glows in the center of the room!";
           if (escBreadSpot) escBreadSpot.hidden = false;
@@ -1923,7 +2302,7 @@
             escCollectBtn.textContent = "Collect Bread (+1)";
           }
           setEscLog("Grab the bread before choosing your next door!", "is-bread");
-        } else if (roll < 0.34) {
+        } else if (roll < 0.36) {
           // Jake quiz encounter
           escMode = "quiz";
           escCurrentQ = pickQuestion();
@@ -1960,7 +2339,10 @@
         while (escFadeTimers.length) {
           clearTimeout(escFadeTimers.pop());
         }
-        if (escFade) escFade.classList.remove("is-active");
+        if (escFade) {
+          escFade.classList.remove("is-active", "is-fade-in");
+          escFade.style.opacity = "";
+        }
         if (escScene) escScene.classList.remove("is-walking");
       }
 
@@ -2054,6 +2436,8 @@
 
       function resetEscape() {
         clearEscFadeTimers();
+        stopEscSecret();
+        escForceSecret = false;
         escRoom = 1;
         escBread = 0;
         escAnswered = 0;
@@ -2089,9 +2473,56 @@
       if (escRestartBtn) escRestartBtn.addEventListener("click", resetEscape);
       if (escTryAgainBtn) escTryAgainBtn.addEventListener("click", resetEscape);
 
+      if (escSecretDialog) {
+        escSecretDialog.addEventListener("click", function () {
+          advanceEscSecretDialog();
+        });
+      }
+
+      Object.keys(escKeyBtns).forEach(function (dir) {
+        if (escKeyBtns[dir]) {
+          escKeyBtns[dir].addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            handleSecretDodgeInput(dir);
+          });
+        }
+      });
+
       document.addEventListener("keydown", function (e) {
         if (activeGame !== "escape") return;
+        var k = e.key ? e.key.toLowerCase() : "";
+
+        // Advance secret intro dialogue with Space or Enter
+        if (escMode === "secret" && escSecretDialogStep >= 0) {
+          if (e.key === " " || e.key === "Enter") {
+            e.preventDefault();
+            advanceEscSecretDialog();
+          }
+          return;
+        }
+
+        // Secret dodge mini game controls (WASD or Arrow keys)
+        if (escMode === "secret") {
+          if (e.repeat) return;
+          if (k === "w" || e.key === "ArrowUp") {
+            e.preventDefault(); handleSecretDodgeInput("w");
+          } else if (k === "a" || e.key === "ArrowLeft") {
+            e.preventDefault(); handleSecretDodgeInput("a");
+          } else if (k === "s" || e.key === "ArrowDown") {
+            e.preventDefault(); handleSecretDodgeInput("s");
+          } else if (k === "d" || e.key === "ArrowRight") {
+            e.preventDefault(); handleSecretDodgeInput("d");
+          }
+          return;
+        }
+
         if (escMode !== "doors" && escMode !== "bread") return;
+        // Shortcut: press C to trigger the secret black room next
+        if (k === "c" && !e.repeat) {
+          escForceSecret = true;
+          setEscLog("Something feels wrong behind the next door...", "is-bad");
+          return;
+        }
         if (e.key === "1" || e.key === "2" || e.key === "3") {
           var idx = parseInt(e.key, 10) - 1;
           if (escDoorBtns[idx]) handleEscapeDoor(escDoorBtns[idx]);
