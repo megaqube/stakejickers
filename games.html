@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=48" />
+  <link rel="stylesheet" href="styles.css?v=55" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -374,7 +374,8 @@
 
           <!-- Intro dialogue before the dodge mini game starts -->
           <div class="esc-secret-dialog" id="esc-secret-dialog" role="button" tabindex="0" aria-label="Continue dialogue" hidden>
-            <svg class="esc-secret-portrait" viewBox="0 0 120 140" width="136" height="158" aria-hidden="true">
+            <img class="esc-secret-portrait esc-secret-portrait-img" id="esc-secret-portrait-img" src="assets/escape-unknown.png?v=2" alt="???" draggable="false" />
+            <svg class="esc-secret-portrait esc-secret-portrait-svg" id="esc-secret-portrait-svg" viewBox="0 0 120 140" width="136" height="158" aria-hidden="true" hidden>
               <ellipse cx="60" cy="70" rx="52" ry="60" fill="url(#unk-glow)" />
               <path d="M22 132 C22 92 32 76 42 70 C30 62 24 46 28 30 C32 14 46 8 60 8 C74 8 88 14 92 30 C96 46 90 62 78 70 C88 76 98 92 98 132 Z"
                     fill="#0d0d10" stroke="#52525b" stroke-width="2.5" stroke-dasharray="5 3" />
@@ -1893,6 +1894,8 @@
       var escSecretHint = document.getElementById("esc-secret-hint");
       var escSecretDialog = document.getElementById("esc-secret-dialog");
       var escSecretBubble = document.getElementById("esc-secret-bubble");
+      var escSecretPortraitImg = document.getElementById("esc-secret-portrait-img");
+      var escSecretPortraitSvg = document.getElementById("esc-secret-portrait-svg");
       var escKeyBtns = {
         w: document.getElementById("esc-key-w"),
         a: document.getElementById("esc-key-a"),
@@ -1906,7 +1909,18 @@
       var escSecretRunning = false;
       var escSecretDialogStep = -1; // -1 = inactive, >= 0 = active line index
       var escSecretDialogLines = [];
+      var escSecretDialogPortraits = [];
       var escSecretDialogOnDone = null;
+      var ESC_SECRET_PORTRAITS = [
+        "assets/escape-unknown.png?v=2",
+        "assets/escape-unknown-wonderful.png"
+      ];
+      var ESC_SECRET_TOO_BAD_IMG = "assets/escape-unknown-too-bad.png";
+      var ESC_SECRET_TOO_BAD_GLITCH_IMG = "assets/escape-unknown-too-bad-glitch.png";
+      ESC_SECRET_PORTRAITS.concat([ESC_SECRET_TOO_BAD_IMG, ESC_SECRET_TOO_BAD_GLITCH_IMG]).forEach(function (src) {
+        var p = new Image();
+        p.src = src;
+      });
       var escSecretFirstDodge = false;
       var escSecretStartMs = 0;
       var escSecretPromptDir = null;
@@ -2046,6 +2060,7 @@
         escSecretRunning = false;
         escSecretDialogStep = -1;
         escSecretDialogLines = [];
+        escSecretDialogPortraits = [];
         escSecretDialogOnDone = null;
         escSecretFirstDodge = false;
         escSecretPromptDir = null;
@@ -2065,6 +2080,9 @@
           escSecretPromptFill.style.width = "0%";
           escSecretPromptFill.classList.remove("is-untimed");
         }
+        if (escSecretPortraitImg) {
+          escSecretPortraitImg.classList.remove("is-glitching", "is-wonderful");
+        }
         if (escSecretDialog) {
           escSecretDialog.hidden = true;
           escSecretDialog.classList.remove("is-centered");
@@ -2073,11 +2091,33 @@
         if (escStage) escStage.classList.remove("has-secret");
       }
 
-      function openEscSecretDialog(lines, centered, onDone) {
+      function setEscSecretPortrait(src) {
+        if (!escSecretPortraitImg) return;
+        if (src) {
+          escSecretPortraitImg.src = src;
+          escSecretPortraitImg.classList.toggle("is-wonderful", src.indexOf("escape-unknown-wonderful") !== -1);
+          escSecretPortraitImg.hidden = false;
+          if (escSecretPortraitSvg) escSecretPortraitSvg.hidden = true;
+        } else {
+          escSecretPortraitImg.classList.remove("is-wonderful");
+          escSecretPortraitImg.hidden = true;
+          if (escSecretPortraitSvg) escSecretPortraitSvg.hidden = false;
+        }
+      }
+
+      function openEscSecretDialog(lines, centered, onDone, portraits) {
         escSecretDialogLines = lines;
+        escSecretDialogPortraits = Array.isArray(portraits) ? portraits : [];
         escSecretDialogStep = 0;
         escSecretDialogOnDone = onDone;
         if (escSecretBubble) escSecretBubble.textContent = lines[0];
+        if (escSecretDialogPortraits.length > 0 && escSecretDialogPortraits[0]) {
+          setEscSecretPortrait(escSecretDialogPortraits[0]);
+        } else if (centered) {
+          setEscSecretPortrait(null);
+        } else {
+          setEscSecretPortrait(ESC_SECRET_PORTRAITS[0]);
+        }
         if (escSecretDialog) {
           escSecretDialog.classList.toggle("is-centered", Boolean(centered));
           escSecretDialog.hidden = false;
@@ -2109,19 +2149,43 @@
         var failLine = dodgesAtFail <= 5
           ? "Better luck next time."
           : (dodgesAtFail <= 10 ? "well that's too bad..." : "so close, what a shame.");
+        var failPortraits = failLine === "well that's too bad..." ? [ESC_SECRET_TOO_BAD_IMG] : null;
 
         escSecretTimers.push(setTimeout(function () {
           openEscSecretDialog([failLine], true, function () {
-            if (escSecretDialog) escSecretDialog.hidden = true;
-            clearEscShiverSchedule();
-            escMode = "gameover";
-            setEscLog(reason + " Game over!", "is-bad");
-            if (escGameoverCopy) {
-              escGameoverCopy.textContent =
-                reason + " · Reached Room " + escRoom + " · Best Room: " + escBest;
+            function showSecretGameOver() {
+              if (escSecretPortraitImg) escSecretPortraitImg.classList.remove("is-glitching");
+              if (escSecretDialog) escSecretDialog.hidden = true;
+              clearEscShiverSchedule();
+              escMode = "gameover";
+              setEscLog(reason + " Game over!", "is-bad");
+              if (escGameoverCopy) {
+                escGameoverCopy.textContent =
+                  reason + " · Reached Room " + escRoom + " · Best Room: " + escBest;
+              }
+              if (escGameover) escGameover.hidden = false;
             }
-            if (escGameover) escGameover.hidden = false;
-          });
+
+            if (failLine === "well that's too bad...") {
+              if (escSecretPortraitImg) escSecretPortraitImg.classList.add("is-glitching");
+              setEscSecretPortrait(ESC_SECRET_TOO_BAD_GLITCH_IMG);
+              escSecretTimers.push(setTimeout(function () {
+                setEscSecretPortrait(ESC_SECRET_TOO_BAD_IMG);
+              }, 75));
+              escSecretTimers.push(setTimeout(function () {
+                setEscSecretPortrait(ESC_SECRET_TOO_BAD_GLITCH_IMG);
+              }, 130));
+              escSecretTimers.push(setTimeout(function () {
+                setEscSecretPortrait(ESC_SECRET_TOO_BAD_IMG);
+              }, 215));
+              escSecretTimers.push(setTimeout(function () {
+                setEscSecretPortrait(ESC_SECRET_TOO_BAD_GLITCH_IMG);
+              }, 260));
+              escSecretTimers.push(setTimeout(showSecretGameOver, 440));
+            } else {
+              showSecretGameOver();
+            }
+          }, failPortraits);
         }, 450));
       }
 
@@ -2290,6 +2354,9 @@
         escSecretDialogStep += 1;
         if (escSecretDialogStep < escSecretDialogLines.length) {
           if (escSecretBubble) escSecretBubble.textContent = escSecretDialogLines[escSecretDialogStep];
+          if (escSecretDialogPortraits.length > escSecretDialogStep && escSecretDialogPortraits[escSecretDialogStep]) {
+            setEscSecretPortrait(escSecretDialogPortraits[escSecretDialogStep]);
+          }
         } else {
           var cb = escSecretDialogOnDone;
           escSecretDialogStep = -1;
@@ -2588,7 +2655,7 @@
         if (escSecretTimerEl) escSecretTimerEl.textContent = "10.0s";
         if (escSecretHint) escSecretHint.textContent = "";
         setEscLog("Click anywhere in the room to continue...", "is-bad");
-        openEscSecretDialog(ESC_SECRET_LINES, false, beginEscSecretGameplay);
+        openEscSecretDialog(ESC_SECRET_LINES, false, beginEscSecretGameplay, ESC_SECRET_PORTRAITS);
       }
 
       function enterEscapeRoom(forceNormal) {

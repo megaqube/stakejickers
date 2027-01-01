@@ -3452,6 +3452,16 @@ body {
   animation: esc-portrait-fade-in 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.esc-secret-dialog.is-centered .esc-secret-portrait.is-glitching {
+  animation: esc-portrait-glitch 0.14s steps(2, end) infinite;
+}
+
+@keyframes esc-portrait-glitch {
+  0%   { opacity: 1; transform: translate(-4px, 0) scale(1.13); }
+  50%  { opacity: 1; transform: translate(5px, -2px) scale(1.12); }
+  100% { opacity: 1; transform: translate(-2px, 2px) scale(1.14); }
+}
+
 @keyframes esc-portrait-fade-in {
   0% { opacity: 0; transform: translateY(10px) scale(0.62); }
   100% { opacity: 1; transform: translateY(0) scale(1.12); }
@@ -3467,6 +3477,27 @@ body {
   user-select: none;
   pointer-events: none;
   animation: unknown-breathe 2.2s ease-in-out infinite;
+}
+
+.esc-secret-portrait[hidden] {
+  display: none;
+}
+
+.esc-secret-portrait-img {
+  width: auto;
+  height: 224px;
+  max-width: 190px;
+  object-fit: contain;
+  margin-left: 0.35rem;
+  margin-bottom: -44px;
+  animation: none;
+  filter: none;
+}
+
+.esc-secret-portrait-img.is-wonderful {
+  height: 246px;
+  max-width: 212px;
+  margin-bottom: -60px;
 }
 
 .esc-dodge-arena {
@@ -3822,6 +3853,17 @@ body {
     height: 116px;
     margin-bottom: -24px;
   }
+  .esc-secret-portrait-img {
+    width: auto;
+    height: 152px;
+    max-width: 132px;
+    margin-bottom: -30px;
+  }
+  .esc-secret-portrait-img.is-wonderful {
+    height: 168px;
+    max-width: 148px;
+    margin-bottom: -42px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3882,6 +3924,7 @@ body {
   .esc-encounter,
   .esc-dialog-caret,
   .esc-spider-drop.is-lowering,
+  .esc-secret-dialog.is-centered .esc-secret-portrait.is-glitching,
   .esc-shiver-text.is-corrupt {
     animation: none;
   }
