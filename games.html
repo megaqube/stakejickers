@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=74" />
+  <link rel="stylesheet" href="styles.css?v=75" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -439,6 +439,22 @@
           <button type="button" class="game-btn" id="esc-try-again">Try Again</button>
         </div>
 
+        <!-- Expand / Collapse full-screen toggle button -->
+        <button type="button" class="esc-expand-btn" id="esc-expand-btn" aria-label="Expand game screen" aria-pressed="false" title="Expand screen">
+          <svg class="esc-expand-icon is-enter" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg class="esc-expand-icon is-exit" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+
         <!-- 2-second fade-to-black transition overlay -->
         <div class="esc-fade" id="esc-fade" aria-hidden="true"></div>
       </div>
@@ -539,6 +555,7 @@
           stopEscReward();
           clearEscShiverSchedule();
           stopEscShiver();
+          setEscExpanded(false);
         } else if (escMode !== "gameover" && escMode !== "swarm" && escShiverTriggerTimer === null && !escShiverActive) {
           scheduleNextEscShiver();
         }
@@ -1986,6 +2003,7 @@
       var escRewardBadge = document.getElementById("esc-reward-badge");
       var escRewardCode = document.getElementById("esc-reward-code");
       var escRewardContinueBtn = document.getElementById("esc-reward-continue");
+      var escExpandBtn = document.getElementById("esc-expand-btn");
       var ESC_REDEEM_KEY = "jake_escape_redeemed_levels";
       var escSubFollowup = false;
       var ESC_SUB_URL = "https://www.youtube.com/@ericlee907";
@@ -3268,6 +3286,26 @@
       if (escChoice0) escChoice0.addEventListener("click", function () { handleEscapeAnswer(0); });
       if (escChoice1) escChoice1.addEventListener("click", function () { handleEscapeAnswer(1); });
       if (escRestartBtn) escRestartBtn.addEventListener("click", resetEscape);
+      function setEscExpanded(expanded) {
+        var isOn = Boolean(expanded);
+        if (escStage) escStage.classList.toggle("is-expanded", isOn);
+        document.body.classList.toggle("is-esc-expanded", isOn);
+        if (escExpandBtn) {
+          escExpandBtn.setAttribute("aria-pressed", isOn ? "true" : "false");
+          escExpandBtn.setAttribute("aria-label", isOn ? "Exit expanded screen" : "Expand game screen");
+          escExpandBtn.title = isOn ? "Exit expanded screen (Esc)" : "Expand screen";
+        }
+      }
+
+      if (escExpandBtn) {
+        escExpandBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var next = !(escStage && escStage.classList.contains("is-expanded"));
+          setEscExpanded(next);
+          if (typeof escExpandBtn.blur === "function") escExpandBtn.blur();
+        });
+      }
+
       if (escTryAgainBtn) escTryAgainBtn.addEventListener("click", resetEscape);
 
       if (escRewardContinueBtn) {
@@ -3344,6 +3382,11 @@
       });
 
       document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && escStage && escStage.classList.contains("is-expanded")) {
+          e.preventDefault();
+          setEscExpanded(false);
+          return;
+        }
         if (activeGame !== "escape") return;
         var k = e.key ? e.key.toLowerCase() : "";
 

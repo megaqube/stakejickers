@@ -3388,6 +3388,7 @@ body {
 
 .esc-secret-hud {
   width: 100%;
+  padding-right: 2.6rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3675,6 +3676,99 @@ body {
     width: 92px;
     height: 92px;
   }
+}
+
+/* Expand / Full-Viewport Mode for Escape */
+body.is-esc-expanded {
+  overflow: hidden;
+}
+
+.esc-expand-btn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 13;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(15, 15, 16, 0.72);
+  color: #f4f4f5;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.esc-expand-btn:hover {
+  background: rgba(24, 24, 27, 0.92);
+  border-color: rgba(255, 255, 255, 0.65);
+  transform: scale(1.06);
+}
+
+.esc-expand-btn .esc-expand-icon.is-exit {
+  display: none;
+}
+
+.escape-stage.is-expanded .esc-expand-btn .esc-expand-icon.is-enter {
+  display: none;
+}
+
+.escape-stage.is-expanded .esc-expand-btn .esc-expand-icon.is-exit {
+  display: block;
+}
+
+.escape-stage.is-expanded {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  min-height: 100vh;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: 0;
+  z-index: 1000;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.escape-stage.is-expanded .esc-expand-btn {
+  top: 1rem;
+  right: 1rem;
+  width: 40px;
+  height: 40px;
+}
+
+.escape-stage.is-expanded .esc-dialog-box {
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.escape-stage.is-expanded .esc-encounter {
+  align-items: center;
+}
+
+.escape-stage.is-expanded .esc-jake-img {
+  margin-left: 0;
+  height: 220px;
+  align-self: flex-start;
+  margin-left: max(0px, calc(50% - 460px));
+}
+
+.escape-stage.is-expanded .esc-secret-dialog:not(.is-centered) {
+  align-items: center;
+}
+
+.escape-stage.is-expanded .esc-secret-dialog:not(.is-centered) .esc-secret-portrait {
+  align-self: flex-start;
+  margin-left: max(0px, calc(50% - 460px));
 }
 
 /* Every-25-rooms Free Sticker Pack Reward Room */
