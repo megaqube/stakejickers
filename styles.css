@@ -3670,6 +3670,132 @@ body {
   }
 }
 
+/* Sticker Swarm Overlay (Ericlee907 refusal ending) */
+.escape-stage.is-swarming .esc-scene {
+  animation: esc-shiver 0.1s steps(2, end) infinite;
+}
+
+.esc-swarm-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.esc-swarm-layer[hidden] {
+  display: none;
+}
+
+.esc-bald-scout {
+  position: absolute;
+  left: 50%;
+  top: 78%;
+  z-index: 105;
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  margin-left: -56px;
+  margin-top: -102px;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.72));
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.esc-bald-scout.is-staring {
+  animation: esc-bald-spit-stare 3s linear forwards;
+}
+
+@keyframes esc-bald-spit-stare {
+  /* 0–28% (0–840ms): thrown out to the right, flipped horizontally to face RIGHT */
+  0%   { opacity: 0; transform: translate(0, -14px) scale(-0.18, 0.24) rotate(14deg); }
+  5%   { opacity: 1; transform: translate(22px, -44px) scale(-0.56, 0.82) rotate(-10deg); }
+  10%  { opacity: 1; transform: translate(40px, 0) scale(-1.06, 0.54) rotate(-6deg); }
+  15%  { opacity: 1; transform: translate(50px, -28px) scale(-0.68, 1.04) rotate(8deg); }
+  20%  { opacity: 1; transform: translate(58px, 0) scale(-0.98, 0.64) rotate(-4deg); }
+  24%  { opacity: 1; transform: translate(62px, -12px) scale(-0.76, 0.92) rotate(3deg); }
+  28%  { opacity: 1; transform: translate(64px, 0) scale(-0.82, 0.82) rotate(0deg); }
+  /* 28–58% (840–1740ms): still beat facing right */
+  58%  { opacity: 1; transform: translate(64px, 0) scale(-0.82, 0.82) rotate(0deg); }
+  /* 58–75% (1740–2250ms): little bounce & flip back horizontally to face LEFT */
+  61%  { opacity: 1; transform: translate(64px, 0) scale(-0.94, 0.68) rotate(0deg); }
+  66%  { opacity: 1; transform: translate(64px, -28px) scale(0.76, 0.98) rotate(-5deg); }
+  71%  { opacity: 1; transform: translate(64px, 0) scale(0.96, 0.68) rotate(2deg); }
+  75%  { opacity: 1; transform: translate(64px, 0) scale(0.82, 0.82) rotate(0deg); }
+  /* 75–100% (2250–3000ms): stare still facing left before charging */
+  100% { opacity: 1; transform: translate(64px, 0) scale(0.82, 0.82) rotate(0deg); }
+}
+
+.esc-bald-scout.is-charging {
+  animation: esc-bald-charge 1.35s linear forwards;
+}
+
+@keyframes esc-bald-charge {
+  /* 0–68%: Waddles steadily DOWN along the tiled floor toward the camera */
+  0%   { opacity: 1; transform: translate(64px, 0px) scale(0.82) rotate(0deg); }
+  14%  { opacity: 1; transform: translate(61px, 10px) scale(0.86) rotate(-9deg); }
+  28%  { opacity: 1; transform: translate(58px, 22px) scale(0.91) rotate(9deg); }
+  42%  { opacity: 1; transform: translate(55px, 34px) scale(0.96) rotate(-9deg); }
+  56%  { opacity: 1; transform: translate(52px, 46px) scale(1.01) rotate(8deg); }
+  68%  { opacity: 1; transform: translate(50px, 56px) scale(1.06) rotate(0deg); }
+  /* 68–100%: Quick crouch, then LEAP straight up onto the player's screen! */
+  75%  { opacity: 1; transform: translate(50px, 60px) scale(1.14, 0.88) rotate(0deg); }
+  88%  { opacity: 1; transform: translate(44px, -26px) scale(1.24, 1.30) rotate(-6deg); }
+  100% { opacity: 1; transform: translate(40px, -10px) scale(1.32, 1.32) rotate(0deg); }
+}
+
+.esc-swarm-sticker {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  margin-left: -56px;
+  margin-top: -102px;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.52));
+  will-change: transform, opacity;
+  animation: esc-swarm-bounce 1.55s linear forwards;
+}
+
+@keyframes esc-swarm-bounce {
+  /* 0–68%: South Park-style waddle STRICTLY ALONG THE FLOOR (origin -> --fx,--fy) */
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.22) rotate(0deg);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(calc(var(--fx) * 0.14), calc(var(--fy) * 0.14 - 5px)) scale(0.30) rotate(var(--waddle));
+  }
+  22% {
+    transform: translate(calc(var(--fx) * 0.30), calc(var(--fy) * 0.30)) scale(0.42) rotate(calc(var(--waddle) * -1));
+  }
+  34% {
+    transform: translate(calc(var(--fx) * 0.48), calc(var(--fy) * 0.48 - 7px)) scale(0.56) rotate(var(--waddle));
+  }
+  46% {
+    transform: translate(calc(var(--fx) * 0.66), calc(var(--fy) * 0.66)) scale(0.70) rotate(calc(var(--waddle) * -1));
+  }
+  58% {
+    transform: translate(calc(var(--fx) * 0.84), calc(var(--fy) * 0.84 - 7px)) scale(0.84) rotate(var(--waddle));
+  }
+  68% {
+    transform: translate(var(--fx), var(--fy)) scale(0.95) rotate(0deg);
+  }
+  /* 68–100%: Jump up off the floor straight onto the player's screen! */
+  74% {
+    transform: translate(var(--fx), calc(var(--fy) + 4px)) scale(1.02, 0.84) rotate(0deg);
+  }
+  88% {
+    transform: translate(calc((var(--fx) + var(--tx)) * 0.5), calc(min(var(--fy), var(--ty)) - 22px)) scale(calc(var(--sc) * 0.94)) rotate(calc(var(--waddle) * -0.5));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(var(--tx), var(--ty)) scale(var(--sc)) rotate(0deg);
+  }
+}
+
 /* Shiver / Eyelids Hold-Space Overlay */
 .escape-stage.is-shivering .esc-scene {
   animation: esc-shiver 0.12s steps(2, end) infinite;
@@ -3936,6 +4062,10 @@ body {
   .esc-encounter,
   .esc-dialog-caret,
   .esc-spider-drop.is-lowering,
+  .esc-swarm-sticker,
+  .esc-bald-scout.is-staring,
+  .esc-bald-scout.is-charging,
+  .escape-stage.is-swarming .esc-scene,
   .esc-secret-dialog.is-centered .esc-secret-portrait.is-glitching,
   .esc-shiver-text.is-corrupt {
     animation: none;

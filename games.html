@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=57" />
+  <link rel="stylesheet" href="styles.css?v=71" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -414,6 +414,9 @@
           </div>
         </div>
 
+        <!-- Sticker Swarm Overlay (Ericlee907 refusal ending) -->
+        <div class="esc-swarm-layer" id="esc-swarm-layer" aria-hidden="true" hidden></div>
+
         <!-- Game Over Overlay -->
         <div class="catch-overlay esc-gameover" id="esc-gameover" hidden>
           <p class="catch-overlay-title">Game Over!</p>
@@ -517,9 +520,10 @@
         if (name !== "escape") {
           stopEscSecret();
           stopEscSpider();
+          stopEscSwarm();
           clearEscShiverSchedule();
           stopEscShiver();
-        } else if (escMode !== "gameover" && escShiverTriggerTimer === null && !escShiverActive) {
+        } else if (escMode !== "gameover" && escMode !== "swarm" && escShiverTriggerTimer === null && !escShiverActive) {
           scheduleNextEscShiver();
         }
         if (name === "run") drawRunFrame();
@@ -1904,6 +1908,7 @@
       };
       var escFadeTimers = [];
       var escForceSecret = false;
+      var escForceClassicJake = false;
       var escSecretTimers = [];
       var escSecretRaf = null;
       var escSecretRunning = false;
@@ -1958,6 +1963,10 @@
       var escSpiderTimer = null;
       var escSpiderActive = false;
       var escSpiderCleared = false;
+      var escSwarmLayer = document.getElementById("esc-swarm-layer");
+      var escSwarmTimers = [];
+      var escSubFollowup = false;
+      var ESC_SUB_URL = "https://www.youtube.com/@ericlee907";
       if (escShiverProgress) {
         escShiverProgress.style.strokeDasharray = String(ESC_SHIVER_CIRC);
         escShiverProgress.style.strokeDashoffset = String(ESC_SHIVER_CIRC);
@@ -1977,7 +1986,7 @@
       ];
 
       var ESC_QUESTIONS = [
-        { char: "Classic Jake", src: "assets/jake-logo.png", q: "What finish is the Classic Jake sticker?", a: "Matte & waterproof", b: "Fuzzy velvet", correct: 0 },
+        { char: "Classic Jake", src: "assets/jake-logo.png", q: "Are you subscribed to Ericlee907?", a: "Yes", b: "No", correct: 0, special: "ericlee" },
         { char: "Dino Jake", src: "assets/dino-jake.png", q: "RAWR! What rarity is Dino Jake?", a: "Rare", b: "Common", correct: 0 },
         { char: "Princess Jake", src: "assets/princess-jake.png", q: "What sits on Princess Jake's head?", a: "A shiny gold crown", b: "A traffic cone", correct: 0 },
         { char: "Football Jake", src: "assets/football-jake.png", q: "How many points is a touchdown?", a: "6 points", b: "12 points", correct: 0 },
@@ -1992,7 +2001,6 @@
         { char: "Golden Freddy Jake", src: "assets/golden-freddy-jake.png", q: "Har har harhar har... what goes next?", a: "Har, harhar har har", b: "Quack quack quack", correct: 0 },
         { char: "Hat Jake", src: "assets/hat-jake.png", q: "What rarity is Hat Jake?", a: "Common", b: "Mythical", correct: 0 },
         { char: "Festive Hamster", src: "assets/hamster.png", q: "What holiday hat is the hamster wearing?", a: "A Santa hat", b: "A diving helmet", correct: 0 },
-        { char: "Classic Jake", src: "assets/jake-logo.png", q: "How much is the 5-sticker Jake Starter Pack?", a: "$2.00", b: "$50.00", correct: 0 },
         { char: "Festive Hamster", src: "assets/hamster.png", q: "How many stickers are in the Christmas Pack?", a: "10 stickers", b: "2 stickers", correct: 0 },
         { char: "Bald Crying Jake", src: "assets/bald-crying-jake.png", q: "Quick! What keeps you safe from a wrong answer?", a: "A loaf of bread", b: "A wet sock", correct: 0 }
       ];
@@ -2055,6 +2063,151 @@
         if (escStage) {
           escStage.style.setProperty("--esc-blur", tier.blur);
         }
+      }
+
+      function stopEscSwarm() {
+        while (escSwarmTimers.length) {
+          clearTimeout(escSwarmTimers.pop());
+        }
+        if (escSwarmLayer) {
+          escSwarmLayer.innerHTML = "";
+          escSwarmLayer.hidden = true;
+        }
+        if (escStage) escStage.classList.remove("is-swarming");
+      }
+
+      function startEscSwarm() {
+        stopEscSwarm();
+        clearEscShiverSchedule();
+        stopEscShiver();
+        stopEscSpider();
+        escMode = "swarm";
+        escSubFollowup = false;
+
+        if (escEncounter) escEncounter.hidden = true;
+        if (escStage) {
+          escStage.classList.remove("has-encounter");
+        }
+        if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
+        if (escNarration) escNarration.textContent = "";
+        escDoorBtns.forEach(function (b, i) {
+          b.disabled = true;
+          b.classList.remove("is-opening");
+          // Only the center door swings open first for Bald Jake
+          if (i === 1) b.classList.add("is-opening");
+        });
+        setEscLog("...", "is-bad");
+
+        if (!escSwarmLayer) return;
+        escSwarmLayer.hidden = false;
+
+        // Spawn the lone Bald Jake scout who pops out slightly right; center door closes behind him
+        var scout = document.createElement("img");
+        scout.src = "assets/bald-jake.png";
+        scout.alt = "Bald Jake";
+        scout.className = "esc-bald-scout is-staring";
+        scout.draggable = false;
+        escSwarmLayer.appendChild(scout);
+
+        // Close the center door behind him during the 3-second beat
+        escSwarmTimers.push(setTimeout(function () {
+          if (escMode !== "swarm") return;
+          if (escDoorBtns[1]) escDoorBtns[1].classList.remove("is-opening");
+        }, 520));
+
+        // After 3 seconds: Bald Jake charges straight forward and unleashes the swarm!
+        escSwarmTimers.push(setTimeout(function () {
+          if (!escSwarmLayer || escMode !== "swarm") return;
+          scout.classList.remove("is-staring");
+          scout.classList.add("is-charging");
+          if (escStage) escStage.classList.add("is-swarming");
+          escDoorBtns.forEach(function (b) { b.classList.add("is-opening"); });
+          setEscLog("Wrong choice... the stickers are breaking out!", "is-bad");
+
+          // Include Bald Crying Jake too so every sticker joins the rush
+          var allStickers = STICKERS.concat([
+            { name: "Bald Crying Jake", src: "assets/bald-crying-jake.png" }
+          ]);
+          var doorOrigins = [36, 50, 64]; // % horizontal across the 3 doorways
+          var stageW = escSwarmLayer.clientWidth || 620;
+          var stageH = escSwarmLayer.clientHeight || 350;
+          var total = 104;
+          for (var i = 0; i < total; i++) {
+            (function (idx) {
+              var delay = idx * 36;
+              escSwarmTimers.push(setTimeout(function () {
+                if (!escSwarmLayer || escMode !== "swarm") return;
+                var st = allStickers[idx % allStickers.length];
+                var originX = doorOrigins[idx % 3] + (Math.random() * 5 - 2.5);
+                var originY = 70 + (Math.random() * 4 - 2); // doorway floor threshold
+
+                // Wave 1 (0..23): hops straight out along the floor to stay right in front.
+                // Wave 2 (24..103): dense staggered grid behind them packing edge-to-edge
+                // (including bottom-anchored targets >100% and <30% so top/bottom/sides fill solid).
+                var isBackPile = idx >= 24;
+                var targetX, targetY, hopH, endScale;
+                if (!isBackPile) {
+                  targetX = ((idx % 6) / 5) * 92 + 4 + (Math.random() * 10 - 5);
+                  targetY = 82 + Math.random() * 26;
+                  hopH = 26 + Math.random() * 16;
+                  endScale = (1.15 + Math.random() * 0.5).toFixed(2);
+                } else {
+                  var b = idx - 24;
+                  var cols = 8;
+                  var rows = 5;
+                  var col = b % cols;
+                  var row = Math.floor(b / cols) % rows;
+                  var jitterX = Math.random() * 10 - 5;
+                  var jitterY = Math.random() * 10 - 5;
+                  targetX = (col / (cols - 1)) * 104 - 2 + jitterX;
+                  targetY = 20 + (row / (rows - 1)) * 96 + jitterY;
+                  hopH = 32 + Math.random() * 18;
+                  endScale = (1.55 + Math.random() * 0.75).toFixed(2);
+                }
+
+                var dxPx = ((targetX - originX) / 100) * stageW;
+                var dyPx = ((targetY - originY) / 100) * stageH;
+                // Floor waypoint: every sticker waddles DOWN along the floor first before leaping onto the screen!
+                var floorY = 86 + Math.random() * 14; // strictly below the doorway threshold (70%)
+                var floorXPct = originX + (targetX - originX) * 0.72;
+                var fxPx = ((floorXPct - originX) / 100) * stageW;
+                var fyPx = ((floorY - originY) / 100) * stageH;
+                var dur = (1.45 + Math.random() * 0.3).toFixed(2) + "s";
+
+                var img = document.createElement("img");
+                img.src = st.src;
+                img.alt = "";
+                img.className = "esc-swarm-sticker";
+                img.draggable = false;
+                img.style.left = originX + "%";
+                img.style.top = originY + "%";
+                img.style.setProperty("--fx", fxPx.toFixed(1) + "px");
+                img.style.setProperty("--fy", fyPx.toFixed(1) + "px");
+                img.style.setProperty("--tx", dxPx.toFixed(1) + "px");
+                img.style.setProperty("--ty", dyPx.toFixed(1) + "px");
+                img.style.setProperty("--hop", hopH.toFixed(1) + "px");
+                img.style.setProperty("--sc", endScale);
+                img.style.setProperty("--waddle", (Math.random() < 0.5 ? 1 : -1) * (5 + Math.random() * 6) + "deg");
+                img.style.animationDuration = dur;
+                // Earlier stickers stay closest to the camera; newer ones emerge behind them from the doors
+                img.style.zIndex = String(total - idx);
+                escSwarmLayer.appendChild(img);
+              }, delay));
+            })(i);
+          }
+
+          // Pop Game Over right after the sentient stickers completely fill the screen
+          escSwarmTimers.push(setTimeout(function () {
+            escMode = "gameover";
+            if (escStage) escStage.classList.remove("is-swarming");
+            setEscLog("You refused to subscribe to Ericlee907! Game over!", "is-bad");
+            if (escGameoverCopy) {
+              escGameoverCopy.textContent =
+                "You wouldn't subscribe to Ericlee907 · Reached Room " + escRoom + " · Best Room: " + escBest;
+            }
+            if (escGameover) escGameover.hidden = false;
+          }, 5350));
+        }, 3000));
       }
 
       function stopEscSecret() {
@@ -2671,7 +2824,9 @@
 
         stopEscSecret();
         stopEscSpider();
+        stopEscSwarm();
         stopEscShiver();
+        escSubFollowup = false;
         if (escBreadSpot) escBreadSpot.hidden = true;
         if (escEncounter) escEncounter.hidden = true;
         if (escStage) escStage.classList.remove("has-encounter");
@@ -2688,7 +2843,34 @@
 
         if (escForceSecret) {
           escForceSecret = false;
+          escForceClassicJake = false;
           startEscSecret();
+          return;
+        }
+
+        if (escForceClassicJake) {
+          escForceClassicJake = false;
+          escMode = "quiz";
+          escCurrentQ = ESC_QUESTIONS[0];
+          escSubFollowup = false;
+          escChoicesOrder = [0, 1];
+          if (escNarration) escNarration.textContent = escCurrentQ.char + " steps into the room and blocks the doors!";
+          if (escJakeImg) {
+            escJakeImg.src = escCurrentQ.src;
+            escJakeImg.alt = escCurrentQ.char;
+          }
+          if (escSpeaker) escSpeaker.textContent = escCurrentQ.char;
+          if (escBubble) escBubble.textContent = escCurrentQ.q;
+          [escChoice0, escChoice1].forEach(function (btn, i) {
+            if (!btn) return;
+            btn.textContent = i === 0 ? escCurrentQ.a : escCurrentQ.b;
+            btn.disabled = false;
+            btn.className = "esc-choice-btn";
+          });
+          if (escDoorsWrap) escDoorsWrap.classList.add("is-dim");
+          if (escStage) escStage.classList.add("has-encounter");
+          if (escEncounter) escEncounter.hidden = false;
+          setEscLog("Answer right to unlock the next three doors...", "");
           return;
         }
 
@@ -2719,7 +2901,10 @@
           // Jake quiz encounter
           escMode = "quiz";
           escCurrentQ = pickQuestion();
-          escChoicesOrder = Math.random() < 0.5 ? [0, 1] : [1, 0];
+          escSubFollowup = false;
+          escChoicesOrder = escCurrentQ.special === "ericlee"
+            ? [0, 1]
+            : (Math.random() < 0.5 ? [0, 1] : [1, 0]);
           if (escNarration) escNarration.textContent = escCurrentQ.char + " steps into the room and blocks the doors!";
           if (escJakeImg) {
             escJakeImg.src = escCurrentQ.src;
@@ -2792,6 +2977,69 @@
         var optIndex = escChoicesOrder[slot];
         var clickedBtn = slot === 0 ? escChoice0 : escChoice1;
 
+        // Special Classic Jake Ericlee907 two-step dialogue
+        if (escCurrentQ.special === "ericlee") {
+          if (!escSubFollowup) {
+            if (optIndex === 0) {
+              // "Yes" on first question -> proceed!
+              escAnswered += 1;
+              updateEscUI();
+              if (clickedBtn) clickedBtn.classList.add("is-correct");
+              if (escBubble) escBubble.textContent = "Nice! Go right ahead!";
+              if (escChoice0) escChoice0.disabled = true;
+              if (escChoice1) escChoice1.disabled = true;
+              setEscLog("Classic Jake steps aside. Pick one of the three doors!", "is-good");
+              setTimeout(function () {
+                if (escEncounter) escEncounter.hidden = true;
+                if (escStage) escStage.classList.remove("has-encounter");
+                if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
+                if (escNarration) escNarration.textContent = "The path clears. Pick your next door!";
+                escMode = "doors";
+              }, 700);
+            } else {
+              // "No" on first question -> open follow-up "Would you like to?"
+              escSubFollowup = true;
+              if (escBubble) escBubble.textContent = "Would you like to?";
+              escChoicesOrder = [0, 1];
+              if (escChoice0) {
+                escChoice0.textContent = "Yes";
+                escChoice0.disabled = false;
+                escChoice0.className = "esc-choice-btn";
+              }
+              if (escChoice1) {
+                escChoice1.textContent = "No";
+                escChoice1.disabled = false;
+                escChoice1.className = "esc-choice-btn";
+              }
+              setEscLog("Classic Jake waits for your answer...", "is-bad");
+            }
+          } else {
+            if (optIndex === 0) {
+              // "Yes" on "Would you like to?" -> open Ericlee907 YouTube channel
+              window.open(ESC_SUB_URL, "_blank", "noopener,noreferrer");
+              escAnswered += 1;
+              escSubFollowup = false;
+              updateEscUI();
+              if (clickedBtn) clickedBtn.classList.add("is-correct");
+              if (escBubble) escBubble.textContent = "Awesome! Go right ahead!";
+              if (escChoice0) escChoice0.disabled = true;
+              if (escChoice1) escChoice1.disabled = true;
+              setEscLog("Opened @ericlee907 on YouTube! Pick one of the three doors!", "is-good");
+              setTimeout(function () {
+                if (escEncounter) escEncounter.hidden = true;
+                if (escStage) escStage.classList.remove("has-encounter");
+                if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
+                if (escNarration) escNarration.textContent = "The path clears. Pick your next door!";
+                escMode = "doors";
+              }, 700);
+            } else {
+              // "No" again -> ALL stickers burst from the doors and fill the screen -> Game Over!
+              startEscSwarm();
+            }
+          }
+          return;
+        }
+
         if (optIndex === escCurrentQ.correct) {
           escAnswered += 1;
           updateEscUI();
@@ -2854,8 +3102,11 @@
         clearEscFadeTimers();
         stopEscSecret();
         stopEscSpider();
+        stopEscSwarm();
         stopEscShiver();
+        escSubFollowup = false;
         escForceSecret = false;
+        escForceClassicJake = false;
         escRoom = 1;
         escBread = 0;
         escAnswered = 0;
@@ -2995,6 +3246,12 @@
         if (k === "c" && !e.repeat) {
           escForceSecret = true;
           setEscLog("Something feels wrong behind the next door...", "is-bad");
+          return;
+        }
+        // Shortcut: press J to trigger Classic Jake's Ericlee907 question next
+        if (k === "j" && !e.repeat) {
+          escForceClassicJake = true;
+          setEscLog("Classic Jake is waiting behind the next door...", "is-bread");
           return;
         }
         // Shortcut: press L to trigger the shiver event immediately
