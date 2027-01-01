@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=72" />
+  <link rel="stylesheet" href="styles.css?v=74" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -414,6 +414,21 @@
           </div>
         </div>
 
+        <!-- Free Sticker Pack Milestone Reward Room (every 25 rooms, once per milestone) -->
+        <div class="esc-reward-overlay" id="esc-reward" hidden>
+          <div class="esc-confetti-layer" id="esc-confetti" aria-hidden="true"></div>
+          <div class="esc-reward-card" role="dialog" aria-labelledby="esc-reward-title">
+            <span class="esc-reward-badge" id="esc-reward-badge">Room 25 Milestone</span>
+            <h3 class="esc-reward-title" id="esc-reward-title">Free Sticker Pack!</h3>
+            <p class="esc-reward-copy">
+              Screenshot or take a picture of this screen before moving on to redeem a free sticker pack!
+            </p>
+            <div class="esc-reward-code" id="esc-reward-code">CLAIM: R25-0000</div>
+            <p class="esc-reward-note">One-time reward per milestone &mdash; once claimed, this room will not appear again on future runs.</p>
+            <button type="button" class="game-btn" id="esc-reward-continue">Continue to Doors</button>
+          </div>
+        </div>
+
         <!-- Sticker Swarm Overlay (Ericlee907 refusal ending) -->
         <div class="esc-swarm-layer" id="esc-swarm-layer" aria-hidden="true" hidden></div>
 
@@ -521,6 +536,7 @@
           stopEscSecret();
           stopEscSpider();
           stopEscSwarm();
+          stopEscReward();
           clearEscShiverSchedule();
           stopEscShiver();
         } else if (escMode !== "gameover" && escMode !== "swarm" && escShiverTriggerTimer === null && !escShiverActive) {
@@ -1965,6 +1981,12 @@
       var escSpiderCleared = false;
       var escSwarmLayer = document.getElementById("esc-swarm-layer");
       var escSwarmTimers = [];
+      var escReward = document.getElementById("esc-reward");
+      var escConfetti = document.getElementById("esc-confetti");
+      var escRewardBadge = document.getElementById("esc-reward-badge");
+      var escRewardCode = document.getElementById("esc-reward-code");
+      var escRewardContinueBtn = document.getElementById("esc-reward-continue");
+      var ESC_REDEEM_KEY = "jake_escape_redeemed_levels";
       var escSubFollowup = false;
       var ESC_SUB_URL = "https://www.youtube.com/@ericlee907";
       if (escShiverProgress) {
@@ -2063,6 +2085,82 @@
         if (escStage) {
           escStage.style.setProperty("--esc-blur", tier.blur);
         }
+      }
+
+      function readRedeemedLevels() {
+        try {
+          var raw = localStorage.getItem(ESC_REDEEM_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function markLevelRedeemed(roomNum) {
+        try {
+          var list = readRedeemedLevels();
+          if (list.indexOf(roomNum) === -1) {
+            list.push(roomNum);
+            localStorage.setItem(ESC_REDEEM_KEY, JSON.stringify(list));
+          }
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function makeRewardCode(roomNum) {
+        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var tail = "";
+        for (var i = 0; i < 4; i++) {
+          tail += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return "CLAIM: R" + roomNum + "-" + tail;
+      }
+
+      function stopEscReward() {
+        if (escConfetti) escConfetti.innerHTML = "";
+        if (escReward) escReward.hidden = true;
+      }
+
+      function launchEscConfetti() {
+        if (!escConfetti) return;
+        escConfetti.innerHTML = "";
+        var colors = ["#ffd23f", "#ef2d1a", "#2563eb", "#16a34a", "#a855f7", "#fb7185", "#ffffff"];
+        var count = 52;
+        for (var i = 0; i < count; i++) {
+          var piece = document.createElement("span");
+          piece.className = "esc-confetti-piece";
+          var color = colors[i % colors.length];
+          var left = Math.random() * 100;
+          var delay = Math.random() * 1.6;
+          var dur = 2.4 + Math.random() * 1.8;
+          var drift = (Math.random() * 70 - 35).toFixed(1) + "px";
+          var spin = (Math.random() < 0.5 ? 1 : -1) * (360 + Math.floor(Math.random() * 540)) + "deg";
+          piece.style.background = color;
+          piece.style.left = left.toFixed(1) + "%";
+          piece.style.animationDelay = delay.toFixed(2) + "s";
+          piece.style.animationDuration = dur.toFixed(2) + "s";
+          piece.style.setProperty("--drift", drift);
+          piece.style.setProperty("--spin", spin);
+          piece.style.width = (6 + Math.floor(Math.random() * 6)) + "px";
+          piece.style.height = (9 + Math.floor(Math.random() * 7)) + "px";
+          escConfetti.appendChild(piece);
+        }
+      }
+
+      function startEscReward(roomNum) {
+        stopEscReward();
+        markLevelRedeemed(roomNum); // Persist immediately so refreshing/closing cannot re-claim
+        escMode = "reward";
+        escDoorBtns.forEach(function (b) { b.disabled = true; });
+        if (escDoorsWrap) escDoorsWrap.classList.add("is-dim");
+        if (escNarration) escNarration.textContent = "Room " + roomNum + " — Free Sticker Pack Unlocked!";
+        if (escRewardBadge) escRewardBadge.textContent = "Room " + roomNum + " Milestone";
+        if (escRewardCode) escRewardCode.textContent = makeRewardCode(roomNum);
+        if (escReward) escReward.hidden = false;
+        launchEscConfetti();
+        setEscLog("Congratulations! Screenshot or take a picture of this screen before moving on!", "is-bread");
       }
 
       function stopEscSwarm() {
@@ -2834,6 +2932,7 @@
         stopEscSecret();
         stopEscSpider();
         stopEscSwarm();
+        stopEscReward();
         stopEscShiver();
         escSubFollowup = false;
         if (escBreadSpot) escBreadSpot.hidden = true;
@@ -2842,6 +2941,24 @@
         if (escGameover) escGameover.hidden = true;
         if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
         escDoorBtns.forEach(function (b) { b.disabled = false; b.classList.remove("is-opening"); });
+
+        // Every 25 rooms: one-time free sticker pack reward room (persisted in localStorage)
+        if (escRoom >= 25 && escRoom % 25 === 0) {
+          var alreadyRedeemed = readRedeemedLevels().indexOf(escRoom) !== -1;
+          if (!alreadyRedeemed) {
+            escForceSecret = false;
+            escForceClassicJake = false;
+            startEscReward(escRoom);
+            return;
+          }
+          // Already redeemed on this browser: skip the reward card cleanly
+          if (forceNormal) {
+            escMode = "doors";
+            if (escNarration) escNarration.textContent = "Room " + escRoom + " — milestone reward already claimed.";
+            setEscLog("You already redeemed the Room " + escRoom + " free sticker pack. Pick a door!", "");
+            return;
+          }
+        }
 
         if (forceNormal) {
           escMode = "doors";
@@ -3112,6 +3229,7 @@
         stopEscSecret();
         stopEscSpider();
         stopEscSwarm();
+        stopEscReward();
         stopEscShiver();
         escSubFollowup = false;
         escForceSecret = false;
@@ -3151,6 +3269,18 @@
       if (escChoice1) escChoice1.addEventListener("click", function () { handleEscapeAnswer(1); });
       if (escRestartBtn) escRestartBtn.addEventListener("click", resetEscape);
       if (escTryAgainBtn) escTryAgainBtn.addEventListener("click", resetEscape);
+
+      if (escRewardContinueBtn) {
+        escRewardContinueBtn.addEventListener("click", function () {
+          if (escMode !== "reward") return;
+          stopEscReward();
+          if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
+          escDoorBtns.forEach(function (b) { b.disabled = false; });
+          escMode = "doors";
+          if (escNarration) escNarration.textContent = "Reward saved! Pick Door 1, 2, or 3 to keep going.";
+          setEscLog("Room " + escRoom + " reward redeemed. Choose your next door!", "is-good");
+        });
+      }
 
       if (escSpiderBtn) {
         escSpiderBtn.addEventListener("pointerdown", function (e) {
