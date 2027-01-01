@@ -2529,12 +2529,21 @@
         }
       }
 
+      function getEscShiverBounds() {
+        // Every 10 rooms (10, 20, 30...), the shiver timer gets faster (min 8s–16s floor)
+        var tier = Math.floor(escRoom / 10);
+        var minMs = Math.max(8000, ESC_SHIVER_MIN_MS - tier * 5000);
+        var maxMs = Math.max(16000, ESC_SHIVER_MAX_MS - tier * 10000);
+        return { min: minMs, max: maxMs };
+      }
+
       function scheduleNextEscShiver(customDelayMs) {
         clearEscShiverSchedule();
         if (activeGame !== "escape" || escMode === "gameover") return;
+        var bounds = getEscShiverBounds();
         var delay = typeof customDelayMs === "number"
           ? customDelayMs
-          : ESC_SHIVER_MIN_MS + Math.floor(Math.random() * (ESC_SHIVER_MAX_MS - ESC_SHIVER_MIN_MS + 1));
+          : bounds.min + Math.floor(Math.random() * (bounds.max - bounds.min + 1));
         escShiverTriggerTimer = setTimeout(function () {
           escShiverTriggerTimer = null;
           if (activeGame !== "escape" || escMode === "gameover") return;
