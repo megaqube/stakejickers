@@ -2256,8 +2256,14 @@ body {
 }
 
 .catch-arena.is-ouch {
-  animation: arena-shake 0.3s ease-in-out;
-  background-color: #fff1ef;
+  animation: catch-arena-ouch 0.34s ease-in-out;
+}
+
+@keyframes catch-arena-ouch {
+  0%   { transform: translateX(0); background-color: #fffbf5; }
+  25%  { transform: translateX(-7px); background-color: #ffe2dd; }
+  75%  { transform: translateX(7px); background-color: #ffe2dd; }
+  100% { transform: translateX(0); background-color: #fffbf5; }
 }
 
 @keyframes arena-shake {
@@ -2311,10 +2317,46 @@ body {
     drop-shadow(0 -2px 0 var(--red));
 }
 
+.catch-drop.is-in-saws {
+  opacity: 0.92;
+}
+
+.catch-saws {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: -24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.catch-saw {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  margin-left: -6px;
+  animation: catch-saw-spin 1.15s linear infinite;
+  filter: drop-shadow(0 -2px 4px rgba(0, 0, 0, 0.28));
+}
+
+.catch-saw.is-rev {
+  animation-direction: reverse;
+}
+
+@keyframes catch-saw-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
 .catch-basket {
   position: absolute;
-  bottom: 14px;
+  bottom: 28px;
   left: 50%;
+  z-index: 3;
   width: 96px;
   height: 36px;
   transform: translateX(-50%);
@@ -4318,6 +4360,7 @@ body.is-esc-expanded {
   .esc-spider-drop.is-lowering,
   .esc-swarm-sticker,
   .esc-confetti-piece,
+  .catch-saw,
   .esc-bald-scout.is-staring,
   .esc-bald-scout.is-charging,
   .escape-stage.is-swarming .esc-scene,

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=77" />
+  <link rel="stylesheet" href="styles.css?v=80" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -109,7 +109,7 @@
       <div class="game-panel-head">
         <div>
           <h2 class="game-title">Catch the Stickers!</h2>
-          <p class="game-subtitle">Move the tray with mouse, touch, or arrow keys. Catch Jakes (+1), Boba/Hamster (+3), dodge Bald Crying Jake!</p>
+          <p class="game-subtitle">Move the tray with mouse, touch, or arrow keys. Catch Jakes (+1) and Boba/Princess/Hamster (+3) before they hit the saw blades &mdash; red-outlined hazards start at 50 pts!</p>
         </div>
         <button type="button" class="game-btn" id="catch-start">Start Game</button>
       </div>
@@ -122,6 +122,7 @@
 
       <div class="catch-arena" id="catch-arena" tabindex="0" aria-label="Catch the Stickers play area">
         <div class="catch-items" id="catch-items"></div>
+        <div class="catch-saws" id="catch-saws" aria-hidden="true"></div>
         <div class="catch-basket" id="catch-basket" aria-hidden="true">
           <span>JAKE</span>
         </div>
@@ -497,7 +498,8 @@
       var CRYING_JAKE = { name: "Bald Crying Jake", src: "assets/bald-crying-jake.png" };
       var BONUS_STICKERS = [
         { name: "Festive Hamster", src: "assets/hamster.png" },
-        { name: "Boba Jake", src: "assets/boba-jake.png" }
+        { name: "Boba Jake", src: "assets/boba-jake.png" },
+        { name: "Princess Jake", src: "assets/princess-jake.png" }
       ];
 
       function shuffle(list) {
@@ -905,7 +907,39 @@
       /* ---------------------------------- */
       var catchArena = document.getElementById("catch-arena");
       var catchItemsEl = document.getElementById("catch-items");
+      var catchSawsEl = document.getElementById("catch-saws");
       var catchBasket = document.getElementById("catch-basket");
+
+      // Build spinning metallic saw blades along the bottom edge
+      if (catchSawsEl) {
+        var sawPath = "";
+        var teeth = 12;
+        for (var st = 0; st < teeth; st++) {
+          var a0 = (st / teeth) * Math.PI * 2;
+          var a1 = ((st + 0.42) / teeth) * Math.PI * 2;
+          var a2 = ((st + 0.72) / teeth) * Math.PI * 2;
+          var p0x = 24 + Math.cos(a0) * 16;
+          var p0y = 24 + Math.sin(a0) * 16;
+          var p1x = 24 + Math.cos(a1) * 23;
+          var p1y = 24 + Math.sin(a1) * 23;
+          var p2x = 24 + Math.cos(a2) * 16;
+          var p2y = 24 + Math.sin(a2) * 16;
+          sawPath += (st === 0 ? "M" : "L") + p0x.toFixed(1) + " " + p0y.toFixed(1)
+            + "L" + p1x.toFixed(1) + " " + p1y.toFixed(1)
+            + "L" + p2x.toFixed(1) + " " + p2y.toFixed(1);
+        }
+        sawPath += "Z";
+        for (var si = 0; si < 18; si++) {
+          var blade = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          blade.setAttribute("viewBox", "0 0 48 48");
+          blade.setAttribute("class", "catch-saw" + (si % 2 ? " is-rev" : ""));
+          blade.innerHTML =
+            '<path d="' + sawPath + '" fill="#cbd5e1" stroke="#1f2937" stroke-width="2" stroke-linejoin="round" />' +
+            '<circle cx="24" cy="24" r="6" fill="#475569" stroke="#1f2937" stroke-width="2" />' +
+            '<circle cx="24" cy="24" r="2.2" fill="#ef4444" />';
+          catchSawsEl.appendChild(blade);
+        }
+      }
       var catchScoreEl = document.getElementById("catch-score");
       var catchLivesEl = document.getElementById("catch-lives");
       var catchBestEl = document.getElementById("catch-best");
@@ -982,19 +1016,34 @@
         }
       });
 
+      var CATCH_BAD_STICKERS = [
+        CRYING_JAKE,
+        { name: "Spider Jake", src: "assets/spider-jake.png" },
+        { name: "Golden Freddy Jake", src: "assets/golden-freddy-jake.png" }
+      ];
+      var CATCH_BAD_NAMES = ["Bald Crying Jake", "Spider Jake", "Golden Freddy Jake"];
+      var CATCH_SAFE_STICKERS = STICKERS.filter(function (s) {
+        return CATCH_BAD_NAMES.indexOf(s.name) === -1;
+      });
+
       function spawnCatchItem() {
         var roll = Math.random();
         var kind = "normal";
         var pick;
+        // Hazards begin at 50 pts (10%) and increase +5% every 20 pts after (capped at 35%)
+        var hazardChance = catchScore >= 50
+          ? Math.min(0.35, 0.10 + Math.floor((catchScore - 50) / 20) * 0.05)
+          : 0;
 
-        if (roll < 0.16) {
+        if (roll < hazardChance) {
+          kind = "bad";
+          pick = CATCH_BAD_STICKERS[Math.floor(Math.random() * CATCH_BAD_STICKERS.length)];
+        } else if (roll < hazardChance + 0.18) {
           kind = "bonus";
           pick = BONUS_STICKERS[Math.floor(Math.random() * BONUS_STICKERS.length)];
-        } else if (roll < 0.36) {
-          kind = "bad";
-          pick = CRYING_JAKE;
         } else {
-          pick = STICKERS[Math.floor(Math.random() * STICKERS.length)];
+          var pool = catchScore >= 50 ? CATCH_SAFE_STICKERS : STICKERS;
+          pick = pool[Math.floor(Math.random() * pool.length)];
         }
 
         var el = document.createElement("span");
@@ -1033,6 +1082,7 @@
           catchRaf = null;
         }
         clearCatchItems();
+        if (catchArena) catchArena.classList.remove("is-ouch");
         if (catchStartBtn) catchStartBtn.textContent = "Start Game";
         if (catchOverlay) catchOverlay.hidden = false;
 
@@ -1079,9 +1129,19 @@
           var it = catchItems[i];
           it.y += it.speed * dt;
           it.el.style.top = it.y.toFixed(2) + "%";
-          it.el.style.transform = "translate(-50%, 0) rotate(" + it.rot.toFixed(1) + "deg)";
+          var inSaws = it.y >= 84;
+          if (inSaws) {
+            it.el.classList.add("is-in-saws");
+            var jx = (Math.random() - 0.5) * 10;
+            var jy = (Math.random() - 0.5) * 4;
+            var jrot = it.rot + (Math.random() - 0.5) * 16;
+            it.el.style.transform =
+              "translate(calc(-50% + " + jx.toFixed(1) + "px), " + jy.toFixed(1) + "px) rotate(" + jrot.toFixed(1) + "deg)";
+          } else {
+            it.el.style.transform = "translate(-50%, 0) rotate(" + it.rot.toFixed(1) + "deg)";
+          }
 
-          var caught = it.y >= 77 && it.y <= 92 && Math.abs(it.x - basketX) <= 13;
+          var caught = !it.missed && it.y >= 72 && it.y <= 88 && Math.abs(it.x - basketX) <= 13;
           if (caught) {
             it.el.remove();
             if (it.kind === "bonus") {
@@ -1101,10 +1161,28 @@
               catchScore += 1;
             }
             if (catchScoreEl) catchScoreEl.textContent = String(catchScore);
-          } else if (it.y > 112) {
-            it.el.remove();
           } else {
-            nextItems.push(it);
+            if (!it.missed && it.y > 95) {
+              it.missed = true;
+              if (it.kind !== "bad") {
+                catchLives -= 1;
+                renderLives();
+                catchArena.classList.remove("is-ouch");
+                void catchArena.offsetWidth;
+                catchArena.classList.add("is-ouch");
+                if (catchLives <= 0) {
+                  it.el.remove();
+                  if (catchScoreEl) catchScoreEl.textContent = String(catchScore);
+                  stopCatchGame(true);
+                  return;
+                }
+              }
+            }
+            if (it.y > 110) {
+              it.el.remove();
+            } else {
+              nextItems.push(it);
+            }
           }
         }
         catchItems = nextItems;
@@ -2894,7 +2972,7 @@
         if (escStage) escStage.classList.add("is-shivering");
         if (escShiver) escShiver.hidden = false;
         updateEscShiverVisuals();
-        setEscLog("The room is shivering... Hold SPACE (or touch and hold) within 2 seconds!", "is-bad");
+        setEscLog("The room is shivering... Hold SPACE (or touch and hold)!", "is-bad");
         escShiverGraceTimer = setTimeout(function () {
           escShiverGraceTimer = null;
           if (escShiverActive && escMode === "shiver" && !escShiverHasHeld && !escShiverCompleting) {
