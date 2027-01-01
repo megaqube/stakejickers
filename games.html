@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=55" />
+  <link rel="stylesheet" href="styles.css?v=56" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -1915,9 +1915,10 @@
         "assets/escape-unknown.png?v=2",
         "assets/escape-unknown-wonderful.png"
       ];
+      var ESC_SECRET_BETTER_LUCK_IMG = "assets/escape-unknown-better-luck.png?v=4";
       var ESC_SECRET_TOO_BAD_IMG = "assets/escape-unknown-too-bad.png";
       var ESC_SECRET_TOO_BAD_GLITCH_IMG = "assets/escape-unknown-too-bad-glitch.png";
-      ESC_SECRET_PORTRAITS.concat([ESC_SECRET_TOO_BAD_IMG, ESC_SECRET_TOO_BAD_GLITCH_IMG]).forEach(function (src) {
+      ESC_SECRET_PORTRAITS.concat([ESC_SECRET_BETTER_LUCK_IMG, ESC_SECRET_TOO_BAD_IMG, ESC_SECRET_TOO_BAD_GLITCH_IMG]).forEach(function (src) {
         var p = new Image();
         p.src = src;
       });
@@ -2149,7 +2150,9 @@
         var failLine = dodgesAtFail <= 5
           ? "Better luck next time."
           : (dodgesAtFail <= 10 ? "well that's too bad..." : "so close, what a shame.");
-        var failPortraits = failLine === "well that's too bad..." ? [ESC_SECRET_TOO_BAD_IMG] : null;
+        var failPortraits = failLine === "well that's too bad..."
+          ? [ESC_SECRET_TOO_BAD_IMG]
+          : [ESC_SECRET_BETTER_LUCK_IMG];
 
         escSecretTimers.push(setTimeout(function () {
           openEscSecretDialog([failLine], true, function () {
@@ -2232,7 +2235,7 @@
 
         openEscSecretDialog(["aww... see you next time", "I guess"], true, function () {
           finishSurviveTransition();
-        });
+        }, [ESC_SECRET_BETTER_LUCK_IMG, ESC_SECRET_BETTER_LUCK_IMG]);
       }
 
       function updateEscSecretProgress() {
