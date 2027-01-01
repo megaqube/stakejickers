@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=75" />
+  <link rel="stylesheet" href="styles.css?v=77" />
 </head>
 <body>
   <main class="page page-catalog">
@@ -374,7 +374,7 @@
 
           <!-- Intro dialogue before the dodge mini game starts -->
           <div class="esc-secret-dialog" id="esc-secret-dialog" role="button" tabindex="0" aria-label="Continue dialogue" hidden>
-            <img class="esc-secret-portrait esc-secret-portrait-img" id="esc-secret-portrait-img" src="assets/escape-unknown.png?v=2" alt="???" draggable="false" />
+            <img class="esc-secret-portrait esc-secret-portrait-img" id="esc-secret-portrait-img" src="assets/escape-unknown.png?v=2" alt="Chip" draggable="false" />
             <svg class="esc-secret-portrait esc-secret-portrait-svg" id="esc-secret-portrait-svg" viewBox="0 0 120 140" width="136" height="158" aria-hidden="true" hidden>
               <ellipse cx="60" cy="70" rx="52" ry="60" fill="url(#unk-glow)" />
               <path d="M22 132 C22 92 32 76 42 70 C30 62 24 46 28 30 C32 14 46 8 60 8 C74 8 88 14 92 30 C96 46 90 62 78 70 C88 76 98 92 98 132 Z"
@@ -386,7 +386,7 @@
               <text x="60" y="106" text-anchor="middle" font-family="Courier New, monospace" font-size="28" font-weight="700" fill="#a1a1aa">?</text>
             </svg>
             <div class="esc-dialog-box">
-              <div class="esc-speaker">???</div>
+              <div class="esc-speaker">Chip</div>
               <div class="esc-bubble" id="esc-secret-bubble">Oh? Has someone wandered too far?</div>
               <span class="esc-dialog-caret" aria-hidden="true">&#9660;</span>
             </div>
@@ -2355,9 +2355,12 @@
         }
         if (escSecretDialog) {
           escSecretDialog.hidden = true;
-          escSecretDialog.classList.remove("is-centered");
+          escSecretDialog.classList.remove("is-centered", "is-fading-out");
         }
-        if (escSecret) escSecret.hidden = true;
+        if (escSecret) {
+          escSecret.hidden = true;
+          escSecret.classList.remove("is-fading-out");
+        }
         if (escStage) escStage.classList.remove("has-secret");
       }
 
@@ -2465,27 +2468,56 @@
         clearEscFadeTimers();
         escMode = "transition";
 
-        // Snap overlay to solid black BEFORE hiding the secret room so nothing flashes underneath
-        if (escFade) {
-          escFade.style.opacity = "1";
-          void escFade.offsetWidth;
+        // Beat 1 (0–1.2s): Fade Chip and his dialogue box into the solid black background first
+        if (escSecretDialog) {
+          escSecretDialog.classList.remove("is-fading-out");
+          void escSecretDialog.offsetWidth;
+          escSecretDialog.classList.add("is-fading-out");
         }
+        setEscLog("The darkness swallows Chip...", "is-good");
 
-        // Swap straight into the next normal room underneath solid black
-        stopEscSecret();
-        escRoom += 1;
-        enterEscapeRoom(true);
-        setEscLog("You survived the darkness! Stepping back into the hallway...", "is-good");
-
-        // Smoothly fade in from black into the new room (2s)
-        if (escFade) {
-          escFade.style.opacity = "";
-          void escFade.offsetWidth;
-          escFade.classList.add("is-fade-in");
-        }
+        // Beat 2 (1.2s): Hold pure darkness for 0.5 seconds before revealing the next room
         escFadeTimers.push(setTimeout(function () {
-          if (escFade) escFade.classList.remove("is-fade-in");
-        }, 2050));
+          if (escFade) {
+            escFade.style.opacity = "1";
+            void escFade.offsetWidth;
+          }
+          stopEscSecret();
+          escRoom += 1;
+          if (escRoom > escBest) {
+            escBest = escRoom;
+            writeBest("jake_escape_best", escBest);
+          }
+          updateEscUI();
+          updateEscRoomDecay();
+          if (escBreadSpot) escBreadSpot.hidden = true;
+          if (escEncounter) escEncounter.hidden = true;
+          if (escStage) escStage.classList.remove("has-encounter");
+          if (escGameover) escGameover.hidden = true;
+          if (escDoorsWrap) escDoorsWrap.classList.remove("is-dim");
+          escDoorBtns.forEach(function (b) { b.disabled = true; b.classList.remove("is-opening"); });
+          if (escNarration) escNarration.textContent = "You made it out of the darkness. Three doors stand ahead.";
+          setEscLog("You survived the darkness! Stepping back into the hallway...", "is-good");
+
+          // Beat 3 (1.7s–3.7s): After 0.5s in darkness, fade the new room in over 2 seconds
+          escFadeTimers.push(setTimeout(function () {
+            if (escFade) {
+              escFade.style.opacity = "";
+              void escFade.offsetWidth;
+              escFade.classList.add("is-fade-in");
+            }
+            escFadeTimers.push(setTimeout(function () {
+              if (escFade) escFade.classList.remove("is-fade-in");
+              if (escRoom >= 25 && escRoom % 25 === 0 && readRedeemedLevels().indexOf(escRoom) === -1) {
+                startEscReward(escRoom);
+                return;
+              }
+              escDoorBtns.forEach(function (b) { b.disabled = false; });
+              escMode = "doors";
+              setEscLog("You survived! Pick Door 1, 2, or 3 to continue.", "is-good");
+            }, 2050));
+          }, 500));
+        }, 1200));
       }
 
       function surviveEscSecret() {

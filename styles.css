@@ -3386,6 +3386,12 @@ body {
   display: none;
 }
 
+.esc-secret.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s ease;
+}
+
 .esc-secret-hud {
   width: 100%;
   padding-right: 2.6rem;
@@ -3446,6 +3452,27 @@ body {
 
 .esc-secret-dialog[hidden] {
   display: none;
+}
+
+.esc-secret-dialog.is-fading-out .esc-dialog-box {
+  opacity: 0;
+  transition: opacity 1.15s ease;
+  pointer-events: none;
+}
+
+.esc-secret-dialog.is-fading-out .esc-secret-portrait,
+.esc-secret-dialog.is-centered.is-fading-out .esc-secret-portrait {
+  animation: esc-chip-fade-out 1.15s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes esc-chip-fade-out {
+  0%   { opacity: 1; transform: translateY(0) scale(1.12); }
+  100% { opacity: 0; transform: translateY(0) scale(1.12); }
+}
+
+.esc-secret-dialog.is-fading-out {
+  pointer-events: none;
 }
 
 .esc-secret-dialog.is-centered {
